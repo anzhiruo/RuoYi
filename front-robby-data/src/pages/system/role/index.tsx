@@ -1,9 +1,10 @@
 import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { ModalForm, PageContainer, ProForm, ProFormDigit, ProFormSelect, ProFormText, ProTable } from '@ant-design/pro-components';
-import { App, Button, Popconfirm, Space, Switch, Tag } from 'antd';
+import { App, Button, Form, Popconfirm, Space, Switch, Tag } from 'antd';
 import React, { useRef, useState } from 'react';
 import { addRole, changeRoleStatus, listRole, removeRole, updateRole, type SysRole } from '@/services/ruoyi/system/role';
+import RoleMenuTree from './components/MenuTree';
 
 const STATUS_MAP = { '0': { text: '正常', status: 'Success' }, '1': { text: '停用', status: 'Error' } };
 
@@ -12,11 +13,18 @@ const RoleList: React.FC = () => {
   const { message } = App.useApp();
   const [modalVisible, setModalVisible] = useState(false);
   const [currentRow, setCurrentRow] = useState<SysRole | undefined>();
+  // 菜单权限分配：当前勾选的菜单ID
+  const [checkedMenuIds, setCheckedMenuIds] = useState<number[]>([]);
 
   const handleSubmit = async (values: SysRole) => {
     const isEdit = !!currentRow?.roleId;
     try {
-      const data = { ...values, roleId: currentRow?.roleId };
+      const data = {
+        ...values,
+        roleId: currentRow?.roleId,
+        // 分配菜单权限：逗号分隔的菜单ID，随角色一并提交
+        menuIds: checkedMenuIds.join(','),
+      } as SysRole;
       const res = isEdit ? await updateRole(data) : await addRole(data);
       if (res.code === 0) {
         message.success(isEdit ? '修改成功' : '新增成功');
@@ -94,7 +102,7 @@ const RoleList: React.FC = () => {
       valueType: 'option',
       render: (_, record) => (
         <Space>
-          <a key="edit" onClick={() => { setCurrentRow(record); setModalVisible(true); }}>
+          <a key="edit" onClick={() => { setCurrentRow(record); setCheckedMenuIds([]); setModalVisible(true); }}>
             <EditOutlined /> 修改
           </a>
           <Popconfirm key="del" title="确认删除该角色？" onConfirm={() => handleRemove(String(record.roleId))}>
@@ -114,7 +122,7 @@ const RoleList: React.FC = () => {
         search={{ labelWidth: 'auto' }}
         toolBarRender={() => [
           <Button key="add" type="primary" icon={<PlusOutlined />}
-            onClick={() => { setCurrentRow(undefined); setModalVisible(true); }}>
+            onClick={() => { setCurrentRow(undefined); setCheckedMenuIds([]); setModalVisible(true); }}>
             新增
           </Button>,
         ]}
@@ -173,6 +181,15 @@ const RoleList: React.FC = () => {
           ]}
         />
         <ProFormText name="remark" label="备注" />
+        <Form.Item
+          label="菜单权限"
+          tooltip="勾选该角色可访问的菜单，对应旧前端角色编辑页的「菜单权限」"
+        >
+          <RoleMenuTree
+            roleId={currentRow?.roleId}
+            onChange={setCheckedMenuIds}
+          />
+        </Form.Item>
       </ModalForm>
     </PageContainer>
   );

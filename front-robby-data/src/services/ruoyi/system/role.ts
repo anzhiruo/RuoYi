@@ -9,7 +9,8 @@ export interface SysRole {
   roleSort?: number;
   status?: string; // 0 正常 1 停用
   dataScope?: string; // 1=全部 2=自定义 3=本部门 4=本部门及以下 5=仅本人
-  menuIds?: number[];
+  /** 分配菜单权限时的菜单ID，提交时为逗号分隔字符串 */
+  menuIds?: number[] | string;
   deptIds?: number[];
   remark?: string;
   createTime?: string;
