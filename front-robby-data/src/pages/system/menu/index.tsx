@@ -38,7 +38,7 @@ function toTreeSelectData(list: SysMenu[]): { title: string; value: number; chil
 }
 
 const MenuList: React.FC = () => {
-  const actionRef = useRef<ActionType>();
+  const actionRef = useRef<ActionType>(null);
   const { message } = App.useApp();
   const [modalVisible, setModalVisible] = useState(false);
   const [currentRow, setCurrentRow] = useState<SysMenu | undefined>();
@@ -92,19 +92,19 @@ const MenuList: React.FC = () => {
 
   const columns: ProColumns<SysMenu>[] = [
     { title: '菜单名称', dataIndex: 'menuName', width: 200 },
-    { title: '图标', dataIndex: 'icon', width: 80, hideInSearch: true, render: (_, r) => r.icon || '-' },
-    { title: '排序', dataIndex: 'orderNum', width: 70, hideInSearch: true },
+    { title: '图标', dataIndex: 'icon', width: 80, search: false, render: (_, r) => r.icon || '-' },
+    { title: '排序', dataIndex: 'orderNum', width: 70, search: false },
     {
       title: '类型',
       dataIndex: 'menuType',
       width: 80,
-      hideInSearch: true,
+      search: false,
       render: (_, r) => {
         const t = MENU_TYPE_MAP[r.menuType || ''];
         return t ? <Tag color={t.color}>{t.text}</Tag> : '-';
       },
     },
-    { title: '权限标识', dataIndex: 'perms', width: 200, hideInSearch: true, render: (_, r) => r.perms || '-' },
+    { title: '权限标识', dataIndex: 'perms', width: 200, search: false, render: (_, r) => r.perms || '-' },
     {
       title: '操作',
       key: 'option',

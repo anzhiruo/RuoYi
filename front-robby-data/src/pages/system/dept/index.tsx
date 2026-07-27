@@ -31,7 +31,7 @@ function toTreeSelectData(list: SysDept[]): { title: string; value: number; chil
 }
 
 const DeptList: React.FC = () => {
-  const actionRef = useRef<ActionType>();
+  const actionRef = useRef<ActionType>(null);
   const { message } = App.useApp();
   const [modalVisible, setModalVisible] = useState(false);
   const [currentRow, setCurrentRow] = useState<SysDept | undefined>();
@@ -73,19 +73,19 @@ const DeptList: React.FC = () => {
 
   const columns: ProColumns<SysDept>[] = [
     { title: '部门名称', dataIndex: 'deptName', width: 200 },
-    { title: '排序', dataIndex: 'orderNum', width: 70, hideInSearch: true },
+    { title: '排序', dataIndex: 'orderNum', width: 70, search: false },
     {
       title: '状态',
       dataIndex: 'status',
       width: 90,
-      hideInSearch: true,
+      search: false,
       render: (_, record) => (
         <Switch checked={record.status === '0'} checkedChildren="正常" unCheckedChildren="停用" disabled />
       ),
     },
-    { title: '负责人', dataIndex: 'leader', width: 100, hideInSearch: true },
-    { title: '联系电话', dataIndex: 'phone', width: 130, hideInSearch: true },
-    { title: '邮箱', dataIndex: 'email', width: 180, hideInSearch: true },
+    { title: '负责人', dataIndex: 'leader', width: 100, search: false },
+    { title: '联系电话', dataIndex: 'phone', width: 130, search: false },
+    { title: '邮箱', dataIndex: 'email', width: 180, search: false },
     {
       title: '操作',
       key: 'option',

@@ -6,7 +6,7 @@ import React, { useRef, useState } from 'react';
 import { addPost, listPost, removePost, updatePost, type SysPost } from '@/services/ruoyi/system/post';
 
 const PostList: React.FC = () => {
-  const actionRef = useRef<ActionType>();
+  const actionRef = useRef<ActionType>(null);
   const { message } = App.useApp();
   const [modalVisible, setModalVisible] = useState(false);
   const [currentRow, setCurrentRow] = useState<SysPost | undefined>();
@@ -48,7 +48,7 @@ const PostList: React.FC = () => {
   const columns: ProColumns<SysPost>[] = [
     { title: '岗位编码', dataIndex: 'postCode', width: 140 },
     { title: '岗位名称', dataIndex: 'postName', width: 160 },
-    { title: '显示顺序', dataIndex: 'postSort', width: 90, hideInSearch: true },
+    { title: '显示顺序', dataIndex: 'postSort', width: 90, search: false },
     {
       title: '状态',
       dataIndex: 'status',
@@ -57,7 +57,7 @@ const PostList: React.FC = () => {
       valueEnum: { '0': { text: '正常' }, '1': { text: '停用' } },
       render: (_, r) => <Tag color={r.status === '0' ? 'success' : 'error'}>{r.status === '0' ? '正常' : '停用'}</Tag>,
     },
-    { title: '创建时间', dataIndex: 'createTime', width: 160, hideInSearch: true },
+    { title: '创建时间', dataIndex: 'createTime', width: 160, search: false },
     {
       title: '操作',
       key: 'option',

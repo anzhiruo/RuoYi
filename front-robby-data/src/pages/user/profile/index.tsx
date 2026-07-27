@@ -10,6 +10,7 @@ import { history, useModel } from '@umijs/max';
 import { App, Avatar, Card, Col, Descriptions, Row, Tabs, Upload } from 'antd';
 import type { DescriptionsProps, TabsProps, UploadProps } from 'antd';
 import React, { startTransition, useRef } from 'react';
+import { logout } from '@/services/ruoyi/login';
 import {
   updateProfile,
   updatePwd,
@@ -124,7 +125,7 @@ const ProfilePage: React.FC = () => {
       if (res.code === 0) {
         message.success('密码修改成功，请重新登录');
         // 修改密码后强制重新登录，确保 token 刷新
-        await import('@/services/ruoyi/login').then(({ logout }) => logout());
+        await logout();
         startTransition(() => {
           setInitialState((s) => ({
             ...s,

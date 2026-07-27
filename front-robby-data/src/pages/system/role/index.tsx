@@ -8,7 +8,7 @@ import { addRole, changeRoleStatus, listRole, removeRole, updateRole, type SysRo
 const STATUS_MAP = { '0': { text: '正常', status: 'Success' }, '1': { text: '停用', status: 'Error' } };
 
 const RoleList: React.FC = () => {
-  const actionRef = useRef<ActionType>();
+  const actionRef = useRef<ActionType>(null);
   const { message } = App.useApp();
   const [modalVisible, setModalVisible] = useState(false);
   const [currentRow, setCurrentRow] = useState<SysRole | undefined>();
@@ -64,7 +64,7 @@ const RoleList: React.FC = () => {
   const columns: ProColumns<SysRole>[] = [
     { title: '角色名称', dataIndex: 'roleName', width: 140 },
     { title: '权限字符', dataIndex: 'roleKey', width: 140 },
-    { title: '显示顺序', dataIndex: 'roleSort', width: 90, hideInSearch: true },
+    { title: '显示顺序', dataIndex: 'roleSort', width: 90, search: false },
     {
       title: '状态',
       dataIndex: 'status',
@@ -84,7 +84,7 @@ const RoleList: React.FC = () => {
       title: '创建时间',
       dataIndex: 'createTime',
       width: 160,
-      hideInSearch: true,
+      search: false,
       render: (_, r) => r.createTime || '-',
     },
     {

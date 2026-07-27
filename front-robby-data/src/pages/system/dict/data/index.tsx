@@ -12,7 +12,7 @@ const LIST_CLASS_COLOR: Record<string, string> = {
 };
 
 const DictDataList: React.FC = () => {
-  const actionRef = useRef<ActionType>();
+  const actionRef = useRef<ActionType>(null);
   const { message } = App.useApp();
   const [modalVisible, setModalVisible] = useState(false);
   const [currentRow, setCurrentRow] = useState<SysDictData | undefined>();
@@ -60,15 +60,15 @@ const DictDataList: React.FC = () => {
       title: '样式',
       dataIndex: 'listClass',
       width: 90,
-      hideInSearch: true,
+      search: false,
       render: (_, r) => r.listClass ? <Tag color={LIST_CLASS_COLOR[r.listClass] || 'default'}>{r.listClass}</Tag> : '-',
     },
-    { title: '排序', dataIndex: 'dictSort', width: 70, hideInSearch: true },
+    { title: '排序', dataIndex: 'dictSort', width: 70, search: false },
     {
       title: '默认',
       dataIndex: 'isDefault',
       width: 70,
-      hideInSearch: true,
+      search: false,
       render: (_, r) => r.isDefault === 'Y' ? <Tag color="green">是</Tag> : '否',
     },
     {
@@ -79,7 +79,7 @@ const DictDataList: React.FC = () => {
       valueEnum: { '0': { text: '正常' }, '1': { text: '停用' } },
       render: (_, r) => <Tag color={r.status === '0' ? 'success' : 'error'}>{r.status === '0' ? '正常' : '停用'}</Tag>,
     },
-    { title: '备注', dataIndex: 'remark', width: 180, hideInSearch: true, ellipsis: true },
+    { title: '备注', dataIndex: 'remark', width: 180, search: false, ellipsis: true },
     {
       title: '操作',
       key: 'option',

@@ -2,6 +2,33 @@ import { parse } from 'node:url';
 import dayjs from 'dayjs';
 import type { Request, Response } from 'express';
 
+/**
+ * 兼容 legacy Ant Design Pro mock 类型：本 RuoYi 项目未通过 openapi 生成 API 命名空间，
+ * 仅 listTableList 这个遗留 mock 文件引用，故在此内联声明最小可用类型。
+ */
+declare namespace API {
+  interface PageParams {
+    current?: number;
+    pageSize?: number;
+    [key: string]: any;
+  }
+  interface RuleListItem {
+    key: number;
+    disabled?: boolean;
+    href: string;
+    avatar: string;
+    name?: string;
+    owner?: string;
+    desc?: string;
+    callNo?: number;
+    status?: number;
+    updatedAt?: string;
+    createdAt?: string;
+    progress?: number;
+    [key: string]: any;
+  }
+}
+
 // mock tableListDataSource
 const genList = (current: number, pageSize: number) => {
   const tableListDataSource: API.RuleListItem[] = [];
