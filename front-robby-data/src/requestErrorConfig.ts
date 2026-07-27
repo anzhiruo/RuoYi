@@ -1,91 +1,114 @@
 ﻿import type { RequestOptions } from '@@/plugin-request/request';
 import type { RequestConfig } from '@umijs/max';
-import { getIntl } from '@umijs/max';
+import { history, getIntl } from '@umijs/max';
 import { message, notification } from 'antd';
 
-// 错误处理方案： 错误类型
-enum ErrorShowType {
-  SILENT = 0,
-  WARN_MESSAGE = 1,
-  ERROR_MESSAGE = 2,
-  NOTIFICATION = 3,
-  REDIRECT = 9,
+/**
+ * RuoYi 后端统一响应结构
+ * - AjaxResult:  { code: 0|500|301, msg, data? }
+ * - TableDataInfo: { code: 0, msg, rows, total }
+ * - 未登录(Ajax): { code: "1", msg: "未登录或登录超时..." }  注意 code 是字符串 "1"
+ */
+interface RuoYiResponse {
+  code?: number | string;
+  msg?: string;
+  data?: unknown;
+  rows?: unknown[];
+  total?: number;
 }
-// 与后端约定的响应数据格式
-interface ResponseStructure {
-  success: boolean;
-  data: unknown;
-  errorCode?: number;
-  errorMessage?: string;
-  showType?: ErrorShowType;
+
+// 未登录时的跳转锁，避免并发请求重复跳转
+let isRedirecting = false;
+const loginPath = '/user/login';
+
+function redirectToLogin() {
+  if (isRedirecting) return;
+  isRedirecting = true;
+  const { pathname, search, hash } = history.location;
+  if (pathname !== loginPath) {
+    history.replace(
+      `${loginPath}?redirect=${encodeURIComponent(pathname + search + hash)}`,
+    );
+  }
+  setTimeout(() => {
+    isRedirecting = false;
+  }, 1000);
 }
 
 /**
- * @name 错误处理
- * pro 自带的错误处理， 可以在这里做自己的改动
+ * @name 请求错误处理（适配 RuoYi 后端）
  * @doc https://umijs.org/docs/max/request#配置
  */
 export const errorConfig: RequestConfig = {
-  // 错误处理： umi@3 的错误处理方案。
   errorConfig: {
-    // 错误抛出
+    // 业务错误抛出：code !== 0 视为失败
     errorThrower: (res) => {
-      const { success, data, errorCode, errorMessage, showType } =
-        res as unknown as ResponseStructure;
-      if (!success) {
-        const error: any = new Error(errorMessage);
+      const resp = res as unknown as RuoYiResponse;
+      const code = resp?.code;
+      // RuoYi 约定：数字 0 表示成功；字符串 "1" 表示未登录
+      if (code !== 0 && code !== '0') {
+        const error: any = new Error(resp?.msg || '操作失败');
         error.name = 'BizError';
-        error.info = { errorCode, errorMessage, showType, data };
-        throw error; // 抛出自制的错误
+        error.info = {
+          code,
+          msg: resp?.msg,
+          data: resp?.data,
+        };
+        throw error;
       }
     },
     // 错误接收及处理
     errorHandler: (error: any, opts: any) => {
       if (opts?.skipErrorHandler) throw error;
-      // 我们的 errorThrower 抛出的错误。
+
       if (error.name === 'BizError') {
-        const errorInfo: ResponseStructure | undefined = error.info;
-        if (errorInfo) {
-          const { errorMessage, errorCode } = errorInfo;
-          switch (errorInfo.showType) {
-            case ErrorShowType.SILENT:
-              // do nothing
-              break;
-            case ErrorShowType.WARN_MESSAGE:
-              message.warning(errorMessage);
-              break;
-            case ErrorShowType.ERROR_MESSAGE:
-              message.error(errorMessage);
-              break;
-            case ErrorShowType.NOTIFICATION:
-              notification.open({
-                title: errorCode,
-                description: errorMessage,
-              });
-              break;
-            case ErrorShowType.REDIRECT:
-              window.location.href = '/user/login';
-              break;
-            default:
-              message.error(errorMessage);
-          }
+        const info = error.info || {};
+        const code = info.code;
+        const msg = info.msg || '操作失败';
+        // 未登录（code 为字符串 "1"）
+        if (code === '1' || code === 401) {
+          message.warning(msg);
+          redirectToLogin();
+          throw error;
         }
-      } else if (error.response) {
-        // Axios 的错误
-        // 请求成功发出且服务器也响应了状态码，但状态代码超出了 2xx 的范围
-        message.error(`Response status:${error.response.status}`);
+        // 权限不足
+        if (code === 403) {
+          message.error('没有权限执行此操作');
+          throw error;
+        }
+        // 其他业务错误
+        message.error(msg);
+        throw error;
+      }
+
+      // Axios 层错误
+      if (error.response) {
+        const status = error.response.status;
+        if (status === 401) {
+          message.warning('登录已失效，请重新登录');
+          redirectToLogin();
+        } else if (status === 403) {
+          message.error('没有权限执行此操作');
+        } else if (status === 404) {
+          message.error('请求资源不存在');
+        } else if (status >= 500) {
+          message.error(`服务器错误 (${status})`);
+        } else {
+          message.error(`请求失败 (${status})`);
+        }
       } else if (typeof navigator !== 'undefined' && !navigator.onLine) {
         message.error(
           getIntl().formatMessage({
             id: 'app.request.offline',
-            defaultMessage:
-              'Network unavailable. Please check your connection and try again.',
+            defaultMessage: '网络不可用，请检查网络连接后重试。',
           }),
         );
       } else if (error.request) {
-        message.error('None response! Please retry.');
+        // 收到响应但解析失败（如未登录被重定向到登录页 HTML）
+        message.error('登录已失效，请重新登录');
+        redirectToLogin();
       } else {
-        message.error('Request error, please retry.');
+        message.error('请求异常，请重试');
       }
     },
   },
@@ -93,16 +116,40 @@ export const errorConfig: RequestConfig = {
   // 请求拦截器
   requestInterceptors: [
     (config: RequestOptions) => {
-      // 拦截请求配置，进行个性化处理。
-      // 示例：为请求附加 token（按需启用）
-      // const token = localStorage.getItem('token');
-      // if (token) {
-      //   config.headers = { ...config.headers, Authorization: `Bearer ${token}` };
-      // }
+      // RuoYi 基于 Shiro Session+Cookie，同源代理模式下默认携带 Cookie。
+      // 显式开启 withCredentials 以防跨域部署场景。
+      config.credentials = 'include';
+      // RuoYi 后端多为 POST form 表单（@RequestParam 绑定），把普通对象 data
+      // 转为 URLSearchParams，避免默认 JSON body 导致后端收不到参数。
+      const method = (config.method || '').toLowerCase();
+      if (
+        method === 'post' &&
+        config.data &&
+        typeof config.data === 'object' &&
+        !(config.data instanceof URLSearchParams) &&
+        !(config.data instanceof FormData)
+      ) {
+        const form = new URLSearchParams();
+        Object.entries(config.data as Record<string, unknown>).forEach(
+          ([k, v]) => {
+            if (v !== undefined && v !== null) {
+              form.append(
+                k,
+                typeof v === 'object' ? JSON.stringify(v) : String(v),
+              );
+            }
+          },
+        );
+        config.data = form;
+      }
       return config;
     },
   ],
 
   // 响应拦截器
-  responseInterceptors: [],
+  responseInterceptors: [
+    (response) => {
+      return response;
+    },
+  ],
 };
