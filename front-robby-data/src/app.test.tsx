@@ -11,25 +11,22 @@ const mockHistory = {
   replace: mockReplace,
 };
 
-const mockQueryCurrentUser = vi.fn();
+const mockGetInfo = vi.fn();
 
 vi.mock('@umijs/max', () => ({
   history: mockHistory,
   Link: ({ children }: any) => children,
 }));
 
-vi.mock('@/services/ant-design-pro/api', () => ({
-  currentUser: mockQueryCurrentUser,
+vi.mock('@/services/robbydata/login', () => ({
+  getInfo: (...args: unknown[]) => mockGetInfo(...args),
 }));
 
 vi.mock('@/components', () => ({
   AvatarDropdown: () => null,
-  DocLink: () => null,
   ErrorBoundary: ({ children }: any) => children,
   Footer: () => null,
-  LangDropdown: () => null,
   OfflineBanner: () => null,
-  VersionDropdown: () => null,
 }));
 
 vi.mock('@ant-design/pro-components', () => ({
@@ -58,29 +55,29 @@ describe('app getInitialState', () => {
     };
   });
 
-  it('should fetch currentUser when not on login page', async () => {
+  it('should fetch currentUser via getInfo when not on login page', async () => {
     const { getInitialState } = await import('./app');
-    mockQueryCurrentUser.mockResolvedValue({
-      data: {
-        name: 'Test User',
-        access: 'admin',
-      },
+    const user = { userId: 1, loginName: 'admin', userName: 'Test' };
+    mockGetInfo.mockResolvedValue({
+      code: 0,
+      user,
+      roles: ['admin'],
+      permissions: ['*:*:*'],
     });
 
     const state = await getInitialState();
 
-    expect(mockQueryCurrentUser).toHaveBeenCalled();
-    expect(state.currentUser).toEqual({
-      name: 'Test User',
-      access: 'admin',
-    });
+    expect(mockGetInfo).toHaveBeenCalled();
+    expect(state.currentUser).toEqual(user);
+    expect(state.roles).toEqual(['admin']);
+    expect(state.permissions).toEqual(['*:*:*']);
     expect(state.settingDrawerOpen).toBe(false);
     expect(state.fetchUserInfo).toBeDefined();
   });
 
-  it('should redirect to login when currentUser fetch fails (401)', async () => {
+  it('should redirect to login when getInfo throws (401)', async () => {
     const { getInitialState } = await import('./app');
-    mockQueryCurrentUser.mockRejectedValue(new Error('401 Unauthorized'));
+    mockGetInfo.mockRejectedValue(new Error('401 Unauthorized'));
 
     const state = await getInitialState();
 
@@ -100,7 +97,7 @@ describe('app getInitialState', () => {
 
     const state = await getInitialState();
 
-    expect(mockQueryCurrentUser).not.toHaveBeenCalled();
+    expect(mockGetInfo).not.toHaveBeenCalled();
     expect(state.currentUser).toBeUndefined();
     expect(state.fetchUserInfo).toBeDefined();
   });
@@ -112,7 +109,7 @@ describe('app getInitialState', () => {
       search: '?page=2',
       hash: '#section',
     };
-    mockQueryCurrentUser.mockRejectedValue(new Error('401'));
+    mockGetInfo.mockRejectedValue(new Error('401'));
 
     await getInitialState();
 
@@ -123,8 +120,11 @@ describe('app getInitialState', () => {
 
   it('should include default settings in initial state', async () => {
     const { getInitialState } = await import('./app');
-    mockQueryCurrentUser.mockResolvedValue({
-      data: { name: 'User' },
+    mockGetInfo.mockResolvedValue({
+      code: 0,
+      user: { userId: 1, userName: 'User' },
+      roles: [],
+      permissions: [],
     });
 
     const state = await getInitialState();
@@ -134,13 +134,17 @@ describe('app getInitialState', () => {
 
   it('fetchUserInfo should return user data on success', async () => {
     const { getInitialState } = await import('./app');
-    mockQueryCurrentUser.mockResolvedValue({
-      data: { name: 'Fetched User', access: 'user' },
+    const user = { userId: 2, loginName: 'fetched', userName: 'Fetched' };
+    mockGetInfo.mockResolvedValue({
+      code: 0,
+      user,
+      roles: ['user'],
+      permissions: [],
     });
 
     const state = await getInitialState();
 
-    const user = await state.fetchUserInfo?.();
-    expect(user).toEqual({ name: 'Fetched User', access: 'user' });
+    const result = await state.fetchUserInfo?.();
+    expect(result).toEqual(user);
   });
 });

@@ -1,6 +1,6 @@
 /**
  * 组件统一出口
- * 仅导出 RuoYi 前端使用的组件，移除 ant-design-pro 演示组件。
+ * 仅导出 RobbyData 前端使用的组件，移除 ant-design-pro 演示组件。
  */
 import Footer from './Footer';
 import { AvatarDropdown } from './RightContent/AvatarDropdown';

@@ -1,8 +1,8 @@
 import {
-  PlusOutlined,
-  KeyOutlined,
-  EditOutlined,
   DeleteOutlined,
+  EditOutlined,
+  KeyOutlined,
+  PlusOutlined,
 } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import {
@@ -21,17 +21,20 @@ import {
   listUser,
   removeUser,
   resetUserPwd,
-  updateUser,
   type SysUser,
-} from '@/services/ruoyi/system/user';
+  updateUser,
+} from '@/services/robbydata/system/user';
 
 /** 性别映射 */
 const SEX_MAP = { '0': '男', '1': '女', '2': '未知' };
 /** 状态映射 */
-const STATUS_MAP = { '0': { text: '正常', status: 'Success' }, '1': { text: '停用', status: 'Error' } };
+const STATUS_MAP = {
+  '0': { text: '正常', status: 'Success' },
+  '1': { text: '停用', status: 'Error' },
+};
 
 const UserList: React.FC = () => {
-  const actionRef = useRef<ActionType>();
+  const actionRef = useRef<ActionType>(null);
   const { message } = App.useApp();
   const [modalVisible, setModalVisible] = useState(false);
   const [currentRow, setCurrentRow] = useState<SysUser | undefined>();
@@ -115,16 +118,16 @@ const UserList: React.FC = () => {
       title: '部门',
       dataIndex: ['dept', 'deptName'],
       width: 120,
-      hideInSearch: true,
+      search: false,
       render: (_, r) => r.dept?.deptName || '-',
     },
     { title: '手机号', dataIndex: 'phonenumber', width: 130 },
-    { title: '邮箱', dataIndex: 'email', width: 180, hideInSearch: true },
+    { title: '邮箱', dataIndex: 'email', width: 180, search: false },
     {
       title: '性别',
       dataIndex: 'sex',
       width: 80,
-      hideInSearch: true,
+      search: false,
       valueEnum: SEX_MAP,
       render: (_, r) => SEX_MAP[r.sex as keyof typeof SEX_MAP] || '-',
     },
@@ -147,7 +150,7 @@ const UserList: React.FC = () => {
       title: '创建时间',
       dataIndex: 'createTime',
       width: 160,
-      hideInSearch: true,
+      search: false,
     },
     {
       title: '操作',
@@ -241,9 +244,7 @@ const UserList: React.FC = () => {
         title={currentRow?.userId ? '修改用户' : '新增用户'}
         open={modalVisible}
         onOpenChange={setModalVisible}
-        initialValues={
-          currentRow || { sex: '0', status: '0' }
-        }
+        initialValues={currentRow || { sex: '0', status: '0' }}
         modalProps={{ destroyOnClose: true, width: 600 }}
         onFinish={async (values) => {
           return await handleSubmit(values);
@@ -254,7 +255,10 @@ const UserList: React.FC = () => {
           label="登录账号"
           rules={[
             { required: true, message: '请输入登录账号' },
-            { pattern: /^[a-zA-Z0-9_]{2,20}$/, message: '账号只能包含字母数字下划线，2-20位' },
+            {
+              pattern: /^[a-zA-Z0-9_]{2,20}$/,
+              message: '账号只能包含字母数字下划线，2-20位',
+            },
           ]}
           disabled={!!currentRow?.userId}
         />
@@ -301,7 +305,9 @@ const UserList: React.FC = () => {
         open={pwdModalVisible}
         onOpenChange={setPwdModalVisible}
         modalProps={{ destroyOnClose: true, width: 480 }}
-        onFinish={async (values) => handleResetPwd(values as { password: string })}
+        onFinish={async (values) =>
+          handleResetPwd(values as { password: string })
+        }
       >
         <ProFormText.Password
           name="password"

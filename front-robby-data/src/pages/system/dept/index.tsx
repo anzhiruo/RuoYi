@@ -1,9 +1,23 @@
 import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
-import { ModalForm, PageContainer, ProFormDigit, ProFormSelect, ProFormText, ProFormTreeSelect, ProTable } from '@ant-design/pro-components';
+import {
+  ModalForm,
+  PageContainer,
+  ProFormDigit,
+  ProFormSelect,
+  ProFormText,
+  ProFormTreeSelect,
+  ProTable,
+} from '@ant-design/pro-components';
 import { App, Button, Popconfirm, Space, Switch } from 'antd';
 import React, { useRef, useState } from 'react';
-import { addDept, listDept, removeDept, updateDept, type SysDept } from '@/services/ruoyi/system/dept';
+import {
+  addDept,
+  listDept,
+  removeDept,
+  type SysDept,
+  updateDept,
+} from '@/services/robbydata/system/dept';
 
 /** 平铺列表 → 树（按 parentId 关联，root parentId=0） */
 function buildDeptTree(list: SysDept[], rootId = 0): SysDept[] {
@@ -22,7 +36,9 @@ function buildDeptTree(list: SysDept[], rootId = 0): SysDept[] {
   return tree;
 }
 
-function toTreeSelectData(list: SysDept[]): { title: string; value: number; children?: any[] }[] {
+function toTreeSelectData(
+  list: SysDept[],
+): { title: string; value: number; children?: any[] }[] {
   return list.map((d) => ({
     title: d.deptName || '',
     value: d.deptId!,
@@ -31,7 +47,7 @@ function toTreeSelectData(list: SysDept[]): { title: string; value: number; chil
 }
 
 const DeptList: React.FC = () => {
-  const actionRef = useRef<ActionType>();
+  const actionRef = useRef<ActionType>(null);
   const { message } = App.useApp();
   const [modalVisible, setModalVisible] = useState(false);
   const [currentRow, setCurrentRow] = useState<SysDept | undefined>();
@@ -40,7 +56,11 @@ const DeptList: React.FC = () => {
   const handleSubmit = async (values: SysDept) => {
     const isEdit = !!currentRow?.deptId;
     try {
-      const data = { ...values, deptId: currentRow?.deptId, parentId: values.parentId ?? 0 };
+      const data = {
+        ...values,
+        deptId: currentRow?.deptId,
+        parentId: values.parentId ?? 0,
+      };
       const res = isEdit ? await updateDept(data) : await addDept(data);
       if (res.code === 0) {
         message.success(isEdit ? '修改成功' : '新增成功');
@@ -73,19 +93,24 @@ const DeptList: React.FC = () => {
 
   const columns: ProColumns<SysDept>[] = [
     { title: '部门名称', dataIndex: 'deptName', width: 200 },
-    { title: '排序', dataIndex: 'orderNum', width: 70, hideInSearch: true },
+    { title: '排序', dataIndex: 'orderNum', width: 70, search: false },
     {
       title: '状态',
       dataIndex: 'status',
       width: 90,
-      hideInSearch: true,
+      search: false,
       render: (_, record) => (
-        <Switch checked={record.status === '0'} checkedChildren="正常" unCheckedChildren="停用" disabled />
+        <Switch
+          checked={record.status === '0'}
+          checkedChildren="正常"
+          unCheckedChildren="停用"
+          disabled
+        />
       ),
     },
-    { title: '负责人', dataIndex: 'leader', width: 100, hideInSearch: true },
-    { title: '联系电话', dataIndex: 'phone', width: 130, hideInSearch: true },
-    { title: '邮箱', dataIndex: 'email', width: 180, hideInSearch: true },
+    { title: '负责人', dataIndex: 'leader', width: 100, search: false },
+    { title: '联系电话', dataIndex: 'phone', width: 130, search: false },
+    { title: '邮箱', dataIndex: 'email', width: 180, search: false },
     {
       title: '操作',
       key: 'option',
@@ -93,11 +118,23 @@ const DeptList: React.FC = () => {
       valueType: 'option',
       render: (_, record) => (
         <Space>
-          <a key="edit" onClick={() => { setCurrentRow(record); setModalVisible(true); }}>
+          <a
+            key="edit"
+            onClick={() => {
+              setCurrentRow(record);
+              setModalVisible(true);
+            }}
+          >
             <EditOutlined /> 修改
           </a>
-          <Popconfirm key="del" title="确认删除该部门？" onConfirm={() => handleRemove(record.deptId!)}>
-            <a style={{ color: '#ff4d4f' }}><DeleteOutlined /> 删除</a>
+          <Popconfirm
+            key="del"
+            title="确认删除该部门？"
+            onConfirm={() => handleRemove(record.deptId!)}
+          >
+            <a style={{ color: '#ff4d4f' }}>
+              <DeleteOutlined /> 删除
+            </a>
           </Popconfirm>
         </Space>
       ),
@@ -114,8 +151,15 @@ const DeptList: React.FC = () => {
         pagination={false}
         expandable={{ defaultExpandAllRows: false }}
         toolBarRender={() => [
-          <Button key="add" type="primary" icon={<PlusOutlined />}
-            onClick={() => { setCurrentRow(undefined); setModalVisible(true); }}>
+          <Button
+            key="add"
+            type="primary"
+            icon={<PlusOutlined />}
+            onClick={() => {
+              setCurrentRow(undefined);
+              setModalVisible(true);
+            }}
+          >
             新增
           </Button>,
         ]}
@@ -147,7 +191,9 @@ const DeptList: React.FC = () => {
           placeholder="不选则为顶级"
           allowClear
           fieldProps={{
-            treeData: [{ title: '顶级', value: 0, children: toTreeSelectData(deptTree) }],
+            treeData: [
+              { title: '顶级', value: 0, children: toTreeSelectData(deptTree) },
+            ],
             treeDefaultExpandAll: true,
             treeNodeFilterProp: 'title',
           }}
@@ -157,14 +203,22 @@ const DeptList: React.FC = () => {
           label="部门名称"
           rules={[{ required: true, message: '请输入部门名称' }]}
         />
-        <ProFormDigit name="orderNum" label="显示排序" min={0} fieldProps={{ precision: 0 }} />
+        <ProFormDigit
+          name="orderNum"
+          label="显示排序"
+          min={0}
+          fieldProps={{ precision: 0 }}
+        />
         <ProFormText name="leader" label="负责人" />
         <ProFormText name="phone" label="联系电话" />
         <ProFormText name="email" label="邮箱" />
         <ProFormSelect
           name="status"
           label="状态"
-          options={[{ value: '0', label: '正常' }, { value: '1', label: '停用' }]}
+          options={[
+            { value: '0', label: '正常' },
+            { value: '1', label: '停用' },
+          ]}
         />
       </ModalForm>
     </PageContainer>

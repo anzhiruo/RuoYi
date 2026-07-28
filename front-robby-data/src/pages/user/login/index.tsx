@@ -1,24 +1,42 @@
-import { LockOutlined, UserOutlined } from '@ant-design/icons';
-import { LoginForm, ProFormCheckbox, ProFormText } from '@ant-design/pro-components';
+import {
+  EyeInvisibleOutlined,
+  EyeOutlined,
+  LockOutlined,
+  UserOutlined,
+} from '@ant-design/icons';
 import { Helmet } from '@umijs/max';
-import { App } from 'antd';
-import React from 'react';
-import { login } from '@/services/ruoyi/login';
+import { App, Button, Checkbox, Form, Input } from 'antd';
+import React, { useState } from 'react';
+import { login } from '@/services/robbydata/login';
+import AnimatedCharacters from './components/AnimatedCharacters';
+import './index.css';
 
 /** 仅允许同源相对路径，防止开放重定向 */
 const getSafeRedirect = (url: string | null): string => {
-  if (!url || !url.startsWith('/') || url.startsWith('//')) return '/welcome';
+  if (!url?.startsWith('/') || url.startsWith('//')) return '/welcome';
   return url;
 };
 
+interface LoginFormValues {
+  username: string;
+  password: string;
+  rememberMe?: boolean;
+}
+
 const Login: React.FC = () => {
   const { message } = App.useApp();
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
-  const handleSubmit = async (values: {
-    username: string;
-    password: string;
-    rememberMe?: boolean;
-  }) => {
+  // 角色联动动画状态
+  const [isTyping, setIsTyping] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [passwordFocused, setPasswordFocused] = useState(false);
+  const [passwordLength, setPasswordLength] = useState(0);
+
+  const handleSubmit = async (values: LoginFormValues) => {
+    setLoading(true);
+    setError('');
     try {
       const res = await login({
         username: values.username,
@@ -34,54 +52,116 @@ const Login: React.FC = () => {
         window.location.href = redirect;
         return;
       }
-      message.error(res.msg || '登录失败');
+      setError(res.msg || '账号或密码有误，请重新输入');
     } catch (_error) {
-      message.error('登录失败，请重试');
+      setError('登录失败，请稍后重试');
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        height: '100vh',
-        overflow: 'auto',
-        background: 'linear-gradient(135deg, #1677ff 0%, #0958d9 100%)',
-      }}
-    >
+    <div className="peek-login-container">
       <Helmet>
-        <title>登录 - 若依管理系统</title>
+        <title>登录 - RobbyData管理系统</title>
       </Helmet>
-      <div style={{ flex: 1, padding: '32px 0' }}>
-        <LoginForm
-          contentStyle={{ minWidth: 280, maxWidth: '75vw' }}
-          logo={<img alt="logo" src="/logo.svg" />}
-          title="若依管理系统"
-          subTitle="基于 Ant Design Pro 的若依前端"
-          initialValues={{ rememberMe: true }}
-          onFinish={async (values) => {
-            await handleSubmit(values as Parameters<typeof handleSubmit>[0]);
-          }}
-        >
-          <ProFormText
-            name="username"
-            fieldProps={{ size: 'large', prefix: <UserOutlined /> }}
-            placeholder="用户名: admin"
-            rules={[{ required: true, message: '请输入用户名!' }]}
+
+      {/* 左侧：捂眼角色动画（移动端隐藏） */}
+      <div className="peek-login-left">
+        <div className="peek-login-characters">
+          <AnimatedCharacters
+            isTyping={isTyping}
+            showPassword={showPassword}
+            passwordLength={passwordLength}
+            isPasswordGuardMode={passwordFocused}
           />
-          <ProFormText.Password
-            name="password"
-            fieldProps={{ size: 'large', prefix: <LockOutlined /> }}
-            placeholder="密码: admin123"
-            rules={[{ required: true, message: '请输入密码！' }]}
-          />
-          <div style={{ marginBottom: 24 }}>
-            <ProFormCheckbox noStyle name="rememberMe">
-              记住我
-            </ProFormCheckbox>
+        </div>
+
+        <div className="peek-login-decor-blur1" />
+        <div className="peek-login-decor-blur2" />
+        <div className="peek-login-decor-grid" />
+      </div>
+
+      {/* 右侧：玻璃拟态登录卡片 */}
+      <div className="peek-login-right">
+        <div className="peek-login-form-wrapper">
+          <p className="peek-login-panel-tag">WELCOME BACK</p>
+
+          <div className="peek-login-form-header">
+            <h1 className="peek-login-form-title">进入RobbyData管理系统</h1>
+            <p className="peek-login-form-subtitle">
+              基于 Ant Design Pro 的RobbyData前端 · 集中管理你的业务与数据
+            </p>
           </div>
-        </LoginForm>
+
+          <Form
+            name="login"
+            size="large"
+            autoComplete="off"
+            className="peek-login-form"
+            initialValues={{ rememberMe: true }}
+            onFinish={handleSubmit}
+          >
+            <div className="peek-login-field-label">用户名</div>
+            <Form.Item
+              name="username"
+              rules={[{ required: true, message: '请输入用户名!' }]}
+            >
+              <Input
+                prefix={<UserOutlined className="peek-login-prefix-icon" />}
+                placeholder="用户名: admin"
+                onFocus={() => setIsTyping(true)}
+                onBlur={() => setIsTyping(false)}
+              />
+            </Form.Item>
+
+            <div className="peek-login-field-label">密码</div>
+            <Form.Item
+              name="password"
+              rules={[{ required: true, message: '请输入密码！' }]}
+            >
+              <Input
+                type={showPassword ? 'text' : 'password'}
+                prefix={<LockOutlined className="peek-login-prefix-icon" />}
+                placeholder="密码: admin123"
+                onChange={(e) => setPasswordLength(e.target.value.length)}
+                onFocus={() => setPasswordFocused(true)}
+                onBlur={() => setPasswordFocused(false)}
+                suffix={
+                  <span
+                    className="peek-login-eye-toggle"
+                    onClick={() => setShowPassword((v) => !v)}
+                  >
+                    {showPassword ? <EyeOutlined /> : <EyeInvisibleOutlined />}
+                  </span>
+                }
+              />
+            </Form.Item>
+
+            {error && <div className="peek-login-error-box">{error}</div>}
+
+            <Form.Item style={{ marginBottom: 0 }}>
+              <div className="peek-login-remember-row">
+                <Form.Item name="rememberMe" valuePropName="checked" noStyle>
+                  <Checkbox>记住我</Checkbox>
+                </Form.Item>
+              </div>
+              <Button
+                type="primary"
+                htmlType="submit"
+                loading={loading}
+                block
+                className="peek-login-submit-btn"
+              >
+                {loading ? '安全验证中...' : '进入工作空间'}
+              </Button>
+            </Form.Item>
+          </Form>
+
+          <p className="peek-login-footer-hint">
+            继续即表示你同意遵守团队协作规范与信息安全要求。
+          </p>
+        </div>
       </div>
     </div>
   );

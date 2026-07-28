@@ -1,12 +1,25 @@
 import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
-import { ModalForm, PageContainer, ProFormDigit, ProFormSelect, ProFormText, ProTable } from '@ant-design/pro-components';
+import {
+  ModalForm,
+  PageContainer,
+  ProFormDigit,
+  ProFormSelect,
+  ProFormText,
+  ProTable,
+} from '@ant-design/pro-components';
 import { App, Button, Popconfirm, Space, Tag } from 'antd';
 import React, { useRef, useState } from 'react';
-import { addPost, listPost, removePost, updatePost, type SysPost } from '@/services/ruoyi/system/post';
+import {
+  addPost,
+  listPost,
+  removePost,
+  type SysPost,
+  updatePost,
+} from '@/services/robbydata/system/post';
 
 const PostList: React.FC = () => {
-  const actionRef = useRef<ActionType>();
+  const actionRef = useRef<ActionType>(null);
   const { message } = App.useApp();
   const [modalVisible, setModalVisible] = useState(false);
   const [currentRow, setCurrentRow] = useState<SysPost | undefined>();
@@ -48,16 +61,20 @@ const PostList: React.FC = () => {
   const columns: ProColumns<SysPost>[] = [
     { title: '岗位编码', dataIndex: 'postCode', width: 140 },
     { title: '岗位名称', dataIndex: 'postName', width: 160 },
-    { title: '显示顺序', dataIndex: 'postSort', width: 90, hideInSearch: true },
+    { title: '显示顺序', dataIndex: 'postSort', width: 90, search: false },
     {
       title: '状态',
       dataIndex: 'status',
       width: 90,
       valueType: 'select',
       valueEnum: { '0': { text: '正常' }, '1': { text: '停用' } },
-      render: (_, r) => <Tag color={r.status === '0' ? 'success' : 'error'}>{r.status === '0' ? '正常' : '停用'}</Tag>,
+      render: (_, r) => (
+        <Tag color={r.status === '0' ? 'success' : 'error'}>
+          {r.status === '0' ? '正常' : '停用'}
+        </Tag>
+      ),
     },
-    { title: '创建时间', dataIndex: 'createTime', width: 160, hideInSearch: true },
+    { title: '创建时间', dataIndex: 'createTime', width: 160, search: false },
     {
       title: '操作',
       key: 'option',
@@ -65,11 +82,23 @@ const PostList: React.FC = () => {
       valueType: 'option',
       render: (_, record) => (
         <Space>
-          <a key="edit" onClick={() => { setCurrentRow(record); setModalVisible(true); }}>
+          <a
+            key="edit"
+            onClick={() => {
+              setCurrentRow(record);
+              setModalVisible(true);
+            }}
+          >
             <EditOutlined /> 修改
           </a>
-          <Popconfirm key="del" title="确认删除该岗位？" onConfirm={() => handleRemove(String(record.postId))}>
-            <a style={{ color: '#ff4d4f' }}><DeleteOutlined /> 删除</a>
+          <Popconfirm
+            key="del"
+            title="确认删除该岗位？"
+            onConfirm={() => handleRemove(String(record.postId))}
+          >
+            <a style={{ color: '#ff4d4f' }}>
+              <DeleteOutlined /> 删除
+            </a>
           </Popconfirm>
         </Space>
       ),
@@ -84,8 +113,15 @@ const PostList: React.FC = () => {
         rowKey="postId"
         search={{ labelWidth: 'auto' }}
         toolBarRender={() => [
-          <Button key="add" type="primary" icon={<PlusOutlined />}
-            onClick={() => { setCurrentRow(undefined); setModalVisible(true); }}>
+          <Button
+            key="add"
+            type="primary"
+            icon={<PlusOutlined />}
+            onClick={() => {
+              setCurrentRow(undefined);
+              setModalVisible(true);
+            }}
+          >
             新增
           </Button>,
         ]}
@@ -119,10 +155,31 @@ const PostList: React.FC = () => {
         modalProps={{ destroyOnClose: true, width: 560 }}
         onFinish={async (values) => handleSubmit(values)}
       >
-        <ProFormText name="postCode" label="岗位编码" placeholder="如 ceo、se" rules={[{ required: true, message: '请输入岗位编码' }]} />
-        <ProFormText name="postName" label="岗位名称" rules={[{ required: true, message: '请输入岗位名称' }]} />
-        <ProFormDigit name="postSort" label="显示顺序" min={0} fieldProps={{ precision: 0 }} />
-        <ProFormSelect name="status" label="状态" options={[{ value: '0', label: '正常' }, { value: '1', label: '停用' }]} />
+        <ProFormText
+          name="postCode"
+          label="岗位编码"
+          placeholder="如 ceo、se"
+          rules={[{ required: true, message: '请输入岗位编码' }]}
+        />
+        <ProFormText
+          name="postName"
+          label="岗位名称"
+          rules={[{ required: true, message: '请输入岗位名称' }]}
+        />
+        <ProFormDigit
+          name="postSort"
+          label="显示顺序"
+          min={0}
+          fieldProps={{ precision: 0 }}
+        />
+        <ProFormSelect
+          name="status"
+          label="状态"
+          options={[
+            { value: '0', label: '正常' },
+            { value: '1', label: '停用' },
+          ]}
+        />
         <ProFormText name="remark" label="备注" />
       </ModalForm>
     </PageContainer>

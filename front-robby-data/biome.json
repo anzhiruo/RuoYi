@@ -42,6 +42,9 @@
         "useUniqueElementIds": "off",
         "useExhaustiveDependencies": "off"
       },
+      "complexity": {
+        "noImportantStyles": "off"
+      },
       "a11y": {
         "noStaticElementInteractions": "off",
         "useValidAnchor": "off",

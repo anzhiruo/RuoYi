@@ -1,5 +1,5 @@
 import { request } from '@umijs/max';
-import type { RuoYiResult, RuoYiTable } from '../typings';
+import type { RobbyDataResult, RobbyDataTable } from '../typings';
 
 /** 用户实体（SysUser 关键字段） */
 export interface SysUser {
@@ -33,7 +33,7 @@ export interface UserListParams {
 
 /** 用户列表（分页） */
 export async function listUser(params: UserListParams) {
-  return request<RuoYiTable<SysUser>>('/system/user/list', {
+  return request<RobbyDataTable<SysUser>>('/system/user/list', {
     method: 'POST',
     requestType: 'form',
     data: params,
@@ -42,7 +42,7 @@ export async function listUser(params: UserListParams) {
 
 /** 新增用户 */
 export async function addUser(data: SysUser) {
-  return request<RuoYiResult>('/system/user/add', {
+  return request<RobbyDataResult>('/system/user/add', {
     method: 'POST',
     requestType: 'form',
     data,
@@ -51,7 +51,7 @@ export async function addUser(data: SysUser) {
 
 /** 修改用户 */
 export async function updateUser(data: SysUser) {
-  return request<RuoYiResult>('/system/user/edit', {
+  return request<RobbyDataResult>('/system/user/edit', {
     method: 'POST',
     requestType: 'form',
     data,
@@ -60,7 +60,7 @@ export async function updateUser(data: SysUser) {
 
 /** 删除用户（ids 逗号分隔） */
 export async function removeUser(ids: string) {
-  return request<RuoYiResult>('/system/user/remove', {
+  return request<RobbyDataResult>('/system/user/remove', {
     method: 'POST',
     requestType: 'form',
     data: { ids },
@@ -69,7 +69,7 @@ export async function removeUser(ids: string) {
 
 /** 重置密码 */
 export async function resetUserPwd(userId: number, password: string) {
-  return request<RuoYiResult>('/system/user/resetPwd', {
+  return request<RobbyDataResult>('/system/user/resetPwd', {
     method: 'POST',
     requestType: 'form',
     data: { userId, password },
@@ -78,7 +78,7 @@ export async function resetUserPwd(userId: number, password: string) {
 
 /** 切换状态 */
 export async function changeUserStatus(userId: number, status: string) {
-  return request<RuoYiResult>('/system/user/changeStatus', {
+  return request<RobbyDataResult>('/system/user/changeStatus', {
     method: 'POST',
     requestType: 'form',
     data: { userId, status },

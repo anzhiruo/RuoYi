@@ -1,5 +1,5 @@
 import { request } from '@umijs/max';
-import type { RuoYiResult, RuoYiTable } from '../typings';
+import type { RobbyDataResult, RobbyDataTable } from '../typings';
 
 /** 岗位实体（SysPost） */
 export interface SysPost {
@@ -21,16 +21,16 @@ export interface PostListParams {
 }
 
 export async function listPost(params: PostListParams) {
-  return request<RuoYiTable<SysPost>>('/system/post/list', {
+  return request<RobbyDataTable<SysPost>>('/system/post/list', {
     method: 'POST', requestType: 'form', data: params,
   });
 }
 export async function addPost(data: SysPost) {
-  return request<RuoYiResult>('/system/post/add', { method: 'POST', requestType: 'form', data });
+  return request<RobbyDataResult>('/system/post/add', { method: 'POST', requestType: 'form', data });
 }
 export async function updatePost(data: SysPost) {
-  return request<RuoYiResult>('/system/post/edit', { method: 'POST', requestType: 'form', data });
+  return request<RobbyDataResult>('/system/post/edit', { method: 'POST', requestType: 'form', data });
 }
 export async function removePost(ids: string) {
-  return request<RuoYiResult>('/system/post/remove', { method: 'POST', requestType: 'form', data: { ids } });
+  return request<RobbyDataResult>('/system/post/remove', { method: 'POST', requestType: 'form', data: { ids } });
 }

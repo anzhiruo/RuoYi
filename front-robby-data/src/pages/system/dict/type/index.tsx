@@ -1,13 +1,30 @@
-import { DeleteOutlined, EditOutlined, PlusOutlined, ProfileOutlined } from '@ant-design/icons';
+import {
+  DeleteOutlined,
+  EditOutlined,
+  PlusOutlined,
+  ProfileOutlined,
+} from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
-import { ModalForm, PageContainer, ProFormSelect, ProFormText, ProTable } from '@ant-design/pro-components';
+import {
+  ModalForm,
+  PageContainer,
+  ProFormSelect,
+  ProFormText,
+  ProTable,
+} from '@ant-design/pro-components';
 import { history } from '@umijs/max';
 import { App, Button, Popconfirm, Space, Switch, Tag } from 'antd';
 import React, { useRef, useState } from 'react';
-import { addDictType, listDictType, removeDictType, updateDictType, type SysDictType } from '@/services/ruoyi/system/dict';
+import {
+  addDictType,
+  listDictType,
+  removeDictType,
+  type SysDictType,
+  updateDictType,
+} from '@/services/robbydata/system/dict';
 
 const DictTypeList: React.FC = () => {
-  const actionRef = useRef<ActionType>();
+  const actionRef = useRef<ActionType>(null);
   const { message } = App.useApp();
   const [modalVisible, setModalVisible] = useState(false);
   const [currentRow, setCurrentRow] = useState<SysDictType | undefined>();
@@ -53,7 +70,11 @@ const DictTypeList: React.FC = () => {
       dataIndex: 'dictType',
       width: 180,
       render: (_, record) => (
-        <a onClick={() => history.push(`/system/dict/data?dictType=${record.dictType}`)}>
+        <a
+          onClick={() =>
+            history.push(`/system/dict/data?dictType=${record.dictType}`)
+          }
+        >
           {record.dictType}
         </a>
       ),
@@ -64,10 +85,20 @@ const DictTypeList: React.FC = () => {
       width: 90,
       valueType: 'select',
       valueEnum: { '0': { text: '正常' }, '1': { text: '停用' } },
-      render: (_, r) => <Tag color={r.status === '0' ? 'success' : 'error'}>{r.status === '0' ? '正常' : '停用'}</Tag>,
+      render: (_, r) => (
+        <Tag color={r.status === '0' ? 'success' : 'error'}>
+          {r.status === '0' ? '正常' : '停用'}
+        </Tag>
+      ),
     },
-    { title: '备注', dataIndex: 'remark', width: 200, hideInSearch: true, ellipsis: true },
-    { title: '创建时间', dataIndex: 'createTime', width: 160, hideInSearch: true },
+    {
+      title: '备注',
+      dataIndex: 'remark',
+      width: 200,
+      search: false,
+      ellipsis: true,
+    },
+    { title: '创建时间', dataIndex: 'createTime', width: 160, search: false },
     {
       title: '操作',
       key: 'option',
@@ -75,14 +106,31 @@ const DictTypeList: React.FC = () => {
       valueType: 'option',
       render: (_, record) => (
         <Space>
-          <a key="data" onClick={() => history.push(`/system/dict/data?dictType=${record.dictType}`)}>
+          <a
+            key="data"
+            onClick={() =>
+              history.push(`/system/dict/data?dictType=${record.dictType}`)
+            }
+          >
             <ProfileOutlined /> 数据
           </a>
-          <a key="edit" onClick={() => { setCurrentRow(record); setModalVisible(true); }}>
+          <a
+            key="edit"
+            onClick={() => {
+              setCurrentRow(record);
+              setModalVisible(true);
+            }}
+          >
             <EditOutlined /> 修改
           </a>
-          <Popconfirm key="del" title="确认删除该字典类型？" onConfirm={() => handleRemove(String(record.dictId))}>
-            <a style={{ color: '#ff4d4f' }}><DeleteOutlined /> 删除</a>
+          <Popconfirm
+            key="del"
+            title="确认删除该字典类型？"
+            onConfirm={() => handleRemove(String(record.dictId))}
+          >
+            <a style={{ color: '#ff4d4f' }}>
+              <DeleteOutlined /> 删除
+            </a>
           </Popconfirm>
         </Space>
       ),
@@ -97,8 +145,15 @@ const DictTypeList: React.FC = () => {
         rowKey="dictId"
         search={{ labelWidth: 'auto' }}
         toolBarRender={() => [
-          <Button key="add" type="primary" icon={<PlusOutlined />}
-            onClick={() => { setCurrentRow(undefined); setModalVisible(true); }}>
+          <Button
+            key="add"
+            type="primary"
+            icon={<PlusOutlined />}
+            onClick={() => {
+              setCurrentRow(undefined);
+              setModalVisible(true);
+            }}
+          >
             新增
           </Button>,
         ]}
@@ -132,9 +187,25 @@ const DictTypeList: React.FC = () => {
         modalProps={{ destroyOnClose: true, width: 560 }}
         onFinish={async (values) => handleSubmit(values)}
       >
-        <ProFormText name="dictName" label="字典名称" rules={[{ required: true, message: '请输入字典名称' }]} />
-        <ProFormText name="dictType" label="字典类型" placeholder="如 sys_user_sex" rules={[{ required: true, message: '请输入字典类型' }]} />
-        <ProFormSelect name="status" label="状态" options={[{ value: '0', label: '正常' }, { value: '1', label: '停用' }]} />
+        <ProFormText
+          name="dictName"
+          label="字典名称"
+          rules={[{ required: true, message: '请输入字典名称' }]}
+        />
+        <ProFormText
+          name="dictType"
+          label="字典类型"
+          placeholder="如 sys_user_sex"
+          rules={[{ required: true, message: '请输入字典类型' }]}
+        />
+        <ProFormSelect
+          name="status"
+          label="状态"
+          options={[
+            { value: '0', label: '正常' },
+            { value: '1', label: '停用' },
+          ]}
+        />
         <ProFormText name="remark" label="备注" />
       </ModalForm>
     </PageContainer>

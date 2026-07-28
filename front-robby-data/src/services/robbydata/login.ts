@@ -1,5 +1,5 @@
 import { request } from '@umijs/max';
-import type { GetInfoResult, LoginParams, RuoYiResult } from './typings';
+import type { GetInfoResult, LoginParams, RobbyDataResult } from './typings';
 
 /** dev 走代理前缀，prod 同域部署为空 */
 const API_PREFIX = process.env.NODE_ENV === 'development' ? '/dev-api' : '';
@@ -17,10 +17,10 @@ export async function getInfo(options?: { skipErrorHandler?: boolean }) {
 }
 
 /**
- * 登录（POST form 表单，对接 RuoYi /login）
+ * 登录（POST form 表单，对接 RobbyData /login）
  */
 export async function login(body: LoginParams, options?: { skipErrorHandler?: boolean }) {
-  return request<RuoYiResult>('/login', {
+  return request<RobbyDataResult>('/login', {
     method: 'POST',
     requestType: 'form',
     data: body,
@@ -33,7 +33,7 @@ export async function login(body: LoginParams, options?: { skipErrorHandler?: bo
  * 登出（GET /logout，Shiro 销毁 session）
  */
 export async function logout(options?: { skipErrorHandler?: boolean }) {
-  return request<RuoYiResult>('/logout', {
+  return request<RobbyDataResult>('/logout', {
     method: 'GET',
     skipErrorHandler: true,
     ...(options || {}),

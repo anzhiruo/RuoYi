@@ -3,7 +3,7 @@ import { history, useModel } from '@umijs/max';
 import type { MenuProps } from 'antd';
 import { App, Spin } from 'antd';
 import React, { startTransition } from 'react';
-import { logout } from '@/services/ruoyi/login';
+import { logout } from '@/services/robbydata/login';
 import HeaderDropdown from '../HeaderDropdown';
 
 type GlobalHeaderRightProps = {

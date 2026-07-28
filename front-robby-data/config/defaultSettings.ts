@@ -13,7 +13,7 @@ const Settings: ProLayoutProps & {
   fixedHeader: false,
   fixSiderbar: true,
   colorWeak: false,
-  title: '若依管理系统',
+  title: 'RobbyData管理系统',
   logo: '/logo.svg',
   iconfontUrl: '',
   token: {

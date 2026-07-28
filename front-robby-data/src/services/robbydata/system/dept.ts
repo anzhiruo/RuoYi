@@ -1,5 +1,5 @@
 import { request } from '@umijs/max';
-import type { RuoYiResult } from '../typings';
+import type { RobbyDataResult } from '../typings';
 import type { Ztree } from './menu';
 
 /** 部门实体（SysDept） */
@@ -26,7 +26,7 @@ export async function listDept(params?: Partial<SysDept>) {
 }
 
 export async function addDept(data: SysDept) {
-  return request<RuoYiResult>('/system/dept/add', {
+  return request<RobbyDataResult>('/system/dept/add', {
     method: 'POST',
     requestType: 'form',
     data,
@@ -34,7 +34,7 @@ export async function addDept(data: SysDept) {
 }
 
 export async function updateDept(data: SysDept) {
-  return request<RuoYiResult>('/system/dept/edit', {
+  return request<RobbyDataResult>('/system/dept/edit', {
     method: 'POST',
     requestType: 'form',
     data,
@@ -43,7 +43,7 @@ export async function updateDept(data: SysDept) {
 
 /** 删除部门（GET /remove/{deptId}） */
 export async function removeDept(deptId: number) {
-  return request<RuoYiResult>(`/system/dept/remove/${deptId}`, {
+  return request<RobbyDataResult>(`/system/dept/remove/${deptId}`, {
     method: 'GET',
   });
 }

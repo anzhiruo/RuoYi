@@ -10,8 +10,8 @@ import {
   Footer,
   OfflineBanner,
 } from '@/components';
-import { getInfo } from '@/services/ruoyi/login';
-import type { CurrentUser } from '@/services/ruoyi/typings';
+import { getInfo } from '@/services/robbydata/login';
+import type { CurrentUser } from '@/services/robbydata/typings';
 import defaultSettings from '../config/defaultSettings';
 import { errorConfig } from './requestErrorConfig';
 
@@ -97,7 +97,7 @@ export const layout: RunTimeLayoutConfig = ({
   setInitialState,
 }) => {
   return {
-    title: '若依管理系统',
+    title: 'RobbyData管理系统',
     menuItemRender: (item, dom) => {
       if (item.path) {
         return (

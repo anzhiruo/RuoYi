@@ -16,6 +16,13 @@ export default [
     ],
   },
   {
+    // 个人中心：顶层路由（带布局），不显示在侧边菜单
+    path: '/user/profile',
+    name: '个人中心',
+    component: './user/profile',
+    hideInMenu: true,
+  },
+  {
     path: '/welcome',
     name: '首页',
     icon: 'home',

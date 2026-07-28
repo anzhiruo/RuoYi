@@ -1,18 +1,35 @@
 import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
-import { ModalForm, PageContainer, ProFormDigit, ProFormSelect, ProFormText, ProTable } from '@ant-design/pro-components';
+import {
+  ModalForm,
+  PageContainer,
+  ProFormDigit,
+  ProFormSelect,
+  ProFormText,
+  ProTable,
+} from '@ant-design/pro-components';
 import { useSearchParams } from '@umijs/max';
 import { App, Button, Popconfirm, Space, Tag } from 'antd';
 import React, { useRef, useState } from 'react';
-import { addDictData, listDictData, removeDictData, updateDictData, type SysDictData } from '@/services/ruoyi/system/dict';
+import {
+  addDictData,
+  listDictData,
+  removeDictData,
+  type SysDictData,
+  updateDictData,
+} from '@/services/robbydata/system/dict';
 
 const LIST_CLASS_COLOR: Record<string, string> = {
-  default: 'default', primary: 'processing', success: 'success',
-  info: 'cyan', warning: 'warning', danger: 'error',
+  default: 'default',
+  primary: 'processing',
+  success: 'success',
+  info: 'cyan',
+  warning: 'warning',
+  danger: 'error',
 };
 
 const DictDataList: React.FC = () => {
-  const actionRef = useRef<ActionType>();
+  const actionRef = useRef<ActionType>(null);
   const { message } = App.useApp();
   const [modalVisible, setModalVisible] = useState(false);
   const [currentRow, setCurrentRow] = useState<SysDictData | undefined>();
@@ -22,7 +39,11 @@ const DictDataList: React.FC = () => {
   const handleSubmit = async (values: SysDictData) => {
     const isEdit = !!currentRow?.dictCode;
     try {
-      const data = { ...values, dictCode: currentRow?.dictCode, dictType: values.dictType || dictTypeFromUrl };
+      const data = {
+        ...values,
+        dictCode: currentRow?.dictCode,
+        dictType: values.dictType || dictTypeFromUrl,
+      };
       const res = isEdit ? await updateDictData(data) : await addDictData(data);
       if (res.code === 0) {
         message.success(isEdit ? '修改成功' : '新增成功');
@@ -60,16 +81,24 @@ const DictDataList: React.FC = () => {
       title: '样式',
       dataIndex: 'listClass',
       width: 90,
-      hideInSearch: true,
-      render: (_, r) => r.listClass ? <Tag color={LIST_CLASS_COLOR[r.listClass] || 'default'}>{r.listClass}</Tag> : '-',
+      search: false,
+      render: (_, r) =>
+        r.listClass ? (
+          <Tag color={LIST_CLASS_COLOR[r.listClass] || 'default'}>
+            {r.listClass}
+          </Tag>
+        ) : (
+          '-'
+        ),
     },
-    { title: '排序', dataIndex: 'dictSort', width: 70, hideInSearch: true },
+    { title: '排序', dataIndex: 'dictSort', width: 70, search: false },
     {
       title: '默认',
       dataIndex: 'isDefault',
       width: 70,
-      hideInSearch: true,
-      render: (_, r) => r.isDefault === 'Y' ? <Tag color="green">是</Tag> : '否',
+      search: false,
+      render: (_, r) =>
+        r.isDefault === 'Y' ? <Tag color="green">是</Tag> : '否',
     },
     {
       title: '状态',
@@ -77,9 +106,19 @@ const DictDataList: React.FC = () => {
       width: 80,
       valueType: 'select',
       valueEnum: { '0': { text: '正常' }, '1': { text: '停用' } },
-      render: (_, r) => <Tag color={r.status === '0' ? 'success' : 'error'}>{r.status === '0' ? '正常' : '停用'}</Tag>,
+      render: (_, r) => (
+        <Tag color={r.status === '0' ? 'success' : 'error'}>
+          {r.status === '0' ? '正常' : '停用'}
+        </Tag>
+      ),
     },
-    { title: '备注', dataIndex: 'remark', width: 180, hideInSearch: true, ellipsis: true },
+    {
+      title: '备注',
+      dataIndex: 'remark',
+      width: 180,
+      search: false,
+      ellipsis: true,
+    },
     {
       title: '操作',
       key: 'option',
@@ -87,11 +126,23 @@ const DictDataList: React.FC = () => {
       valueType: 'option',
       render: (_, record) => (
         <Space>
-          <a key="edit" onClick={() => { setCurrentRow(record); setModalVisible(true); }}>
+          <a
+            key="edit"
+            onClick={() => {
+              setCurrentRow(record);
+              setModalVisible(true);
+            }}
+          >
             <EditOutlined /> 修改
           </a>
-          <Popconfirm key="del" title="确认删除该字典数据？" onConfirm={() => handleRemove(String(record.dictCode))}>
-            <a style={{ color: '#ff4d4f' }}><DeleteOutlined /> 删除</a>
+          <Popconfirm
+            key="del"
+            title="确认删除该字典数据？"
+            onConfirm={() => handleRemove(String(record.dictCode))}
+          >
+            <a style={{ color: '#ff4d4f' }}>
+              <DeleteOutlined /> 删除
+            </a>
           </Popconfirm>
         </Space>
       ),
@@ -107,8 +158,15 @@ const DictDataList: React.FC = () => {
         search={{ labelWidth: 'auto' }}
         form={{ initialValues: { dictType: dictTypeFromUrl } }}
         toolBarRender={() => [
-          <Button key="add" type="primary" icon={<PlusOutlined />}
-            onClick={() => { setCurrentRow(undefined); setModalVisible(true); }}>
+          <Button
+            key="add"
+            type="primary"
+            icon={<PlusOutlined />}
+            onClick={() => {
+              setCurrentRow(undefined);
+              setModalVisible(true);
+            }}
+          >
             新增
           </Button>,
         ]}
@@ -138,7 +196,14 @@ const DictDataList: React.FC = () => {
         title={currentRow?.dictCode ? '修改字典数据' : '新增字典数据'}
         open={modalVisible}
         onOpenChange={setModalVisible}
-        initialValues={currentRow || { status: '0', isDefault: 'N', dictType: dictTypeFromUrl, dictSort: 0 }}
+        initialValues={
+          currentRow || {
+            status: '0',
+            isDefault: 'N',
+            dictType: dictTypeFromUrl,
+            dictSort: 0,
+          }
+        }
         modalProps={{ destroyOnClose: true, width: 600 }}
         onFinish={async (values) => handleSubmit(values)}
       >
@@ -148,8 +213,16 @@ const DictDataList: React.FC = () => {
           rules={[{ required: true, message: '请输入字典类型' }]}
           disabled={!!dictTypeFromUrl}
         />
-        <ProFormText name="dictLabel" label="字典标签" rules={[{ required: true, message: '请输入字典标签' }]} />
-        <ProFormText name="dictValue" label="字典键值" rules={[{ required: true, message: '请输入字典键值' }]} />
+        <ProFormText
+          name="dictLabel"
+          label="字典标签"
+          rules={[{ required: true, message: '请输入字典标签' }]}
+        />
+        <ProFormText
+          name="dictValue"
+          label="字典键值"
+          rules={[{ required: true, message: '请输入字典键值' }]}
+        />
         <ProFormSelect
           name="listClass"
           label="回显样式"
@@ -162,9 +235,28 @@ const DictDataList: React.FC = () => {
             { value: 'danger', label: '危险' },
           ]}
         />
-        <ProFormDigit name="dictSort" label="排序" min={0} fieldProps={{ precision: 0 }} />
-        <ProFormSelect name="isDefault" label="默认" options={[{ value: 'Y', label: '是' }, { value: 'N', label: '否' }]} />
-        <ProFormSelect name="status" label="状态" options={[{ value: '0', label: '正常' }, { value: '1', label: '停用' }]} />
+        <ProFormDigit
+          name="dictSort"
+          label="排序"
+          min={0}
+          fieldProps={{ precision: 0 }}
+        />
+        <ProFormSelect
+          name="isDefault"
+          label="默认"
+          options={[
+            { value: 'Y', label: '是' },
+            { value: 'N', label: '否' },
+          ]}
+        />
+        <ProFormSelect
+          name="status"
+          label="状态"
+          options={[
+            { value: '0', label: '正常' },
+            { value: '1', label: '停用' },
+          ]}
+        />
         <ProFormText name="remark" label="备注" />
       </ModalForm>
     </PageContainer>

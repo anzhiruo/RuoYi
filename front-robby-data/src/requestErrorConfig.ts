@@ -1,15 +1,15 @@
 ﻿import type { RequestOptions } from '@@/plugin-request/request';
 import type { RequestConfig } from '@umijs/max';
-import { history, getIntl } from '@umijs/max';
+import { getIntl, history } from '@umijs/max';
 import { message, notification } from 'antd';
 
 /**
- * RuoYi 后端统一响应结构
+ * RobbyData 后端统一响应结构
  * - AjaxResult:  { code: 0|500|301, msg, data? }
  * - TableDataInfo: { code: 0, msg, rows, total }
  * - 未登录(Ajax): { code: "1", msg: "未登录或登录超时..." }  注意 code 是字符串 "1"
  */
-interface RuoYiResponse {
+interface RobbyDataResponse {
   code?: number | string;
   msg?: string;
   data?: unknown;
@@ -36,16 +36,16 @@ function redirectToLogin() {
 }
 
 /**
- * @name 请求错误处理（适配 RuoYi 后端）
+ * @name 请求错误处理（适配 RobbyData 后端）
  * @doc https://umijs.org/docs/max/request#配置
  */
 export const errorConfig: RequestConfig = {
   errorConfig: {
     // 业务错误抛出：code !== 0 视为失败
     errorThrower: (res) => {
-      const resp = res as unknown as RuoYiResponse;
+      const resp = res as unknown as RobbyDataResponse;
       const code = resp?.code;
-      // RuoYi 约定：数字 0 表示成功；字符串 "1" 表示未登录
+      // RobbyData 约定：数字 0 表示成功；字符串 "1" 表示未登录
       if (code !== 0 && code !== '0') {
         const error: any = new Error(resp?.msg || '操作失败');
         error.name = 'BizError';
@@ -116,10 +116,10 @@ export const errorConfig: RequestConfig = {
   // 请求拦截器
   requestInterceptors: [
     (config: RequestOptions) => {
-      // RuoYi 基于 Shiro Session+Cookie，同源代理模式下默认携带 Cookie。
+      // RobbyData 基于 Shiro Session+Cookie，同源代理模式下默认携带 Cookie。
       // 显式开启 withCredentials 以防跨域部署场景。
       config.credentials = 'include';
-      // RuoYi 后端多为 POST form 表单（@RequestParam 绑定），把普通对象 data
+      // RobbyData 后端多为 POST form 表单（@RequestParam 绑定），把普通对象 data
       // 转为 URLSearchParams，避免默认 JSON body 导致后端收不到参数。
       const method = (config.method || '').toLowerCase();
       if (

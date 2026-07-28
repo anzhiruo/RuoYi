@@ -1,5 +1,5 @@
 import { request } from '@umijs/max';
-import type { RuoYiResult, RuoYiTable } from '../typings';
+import type { RobbyDataResult, RobbyDataTable } from '../typings';
 
 /** 字典类型（SysDictType） */
 export interface SysDictType {
@@ -44,35 +44,35 @@ export interface DictDataListParams {
 
 // ============ 字典类型 ============
 export async function listDictType(params: DictTypeListParams) {
-  return request<RuoYiTable<SysDictType>>('/system/dict/list', {
+  return request<RobbyDataTable<SysDictType>>('/system/dict/list', {
     method: 'POST', requestType: 'form', data: params,
   });
 }
 export async function addDictType(data: SysDictType) {
-  return request<RuoYiResult>('/system/dict/add', { method: 'POST', requestType: 'form', data });
+  return request<RobbyDataResult>('/system/dict/add', { method: 'POST', requestType: 'form', data });
 }
 export async function updateDictType(data: SysDictType) {
-  return request<RuoYiResult>('/system/dict/edit', { method: 'POST', requestType: 'form', data });
+  return request<RobbyDataResult>('/system/dict/edit', { method: 'POST', requestType: 'form', data });
 }
 export async function removeDictType(ids: string) {
-  return request<RuoYiResult>('/system/dict/remove', { method: 'POST', requestType: 'form', data: { ids } });
+  return request<RobbyDataResult>('/system/dict/remove', { method: 'POST', requestType: 'form', data: { ids } });
 }
 export async function refreshDictCache() {
-  return request<RuoYiResult>('/system/dict/refreshCache', { method: 'GET' });
+  return request<RobbyDataResult>('/system/dict/refreshCache', { method: 'GET' });
 }
 
 // ============ 字典数据 ============
 export async function listDictData(params: DictDataListParams) {
-  return request<RuoYiTable<SysDictData>>('/system/dict/data/list', {
+  return request<RobbyDataTable<SysDictData>>('/system/dict/data/list', {
     method: 'POST', requestType: 'form', data: params,
   });
 }
 export async function addDictData(data: SysDictData) {
-  return request<RuoYiResult>('/system/dict/data/add', { method: 'POST', requestType: 'form', data });
+  return request<RobbyDataResult>('/system/dict/data/add', { method: 'POST', requestType: 'form', data });
 }
 export async function updateDictData(data: SysDictData) {
-  return request<RuoYiResult>('/system/dict/data/edit', { method: 'POST', requestType: 'form', data });
+  return request<RobbyDataResult>('/system/dict/data/edit', { method: 'POST', requestType: 'form', data });
 }
 export async function removeDictData(ids: string) {
-  return request<RuoYiResult>('/system/dict/data/remove', { method: 'POST', requestType: 'form', data: { ids } });
+  return request<RobbyDataResult>('/system/dict/data/remove', { method: 'POST', requestType: 'form', data: { ids } });
 }

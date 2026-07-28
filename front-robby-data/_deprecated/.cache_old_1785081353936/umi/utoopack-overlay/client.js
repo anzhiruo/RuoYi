@@ -124,9 +124,12 @@ function handleErrors(errors) {
 }
 
 function handleWarnings(warnings) {
-  warnings.map(getErrorMessage).filter(Boolean).forEach((message) => {
-    console.warn(message);
-  });
+  warnings
+    .map(getErrorMessage)
+    .filter(Boolean)
+    .forEach((message) => {
+      console.warn(message);
+    });
 }
 
 function handleSuccess() {

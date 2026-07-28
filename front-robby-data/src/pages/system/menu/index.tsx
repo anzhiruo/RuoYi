@@ -1,9 +1,23 @@
 import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
-import { ModalForm, PageContainer, ProFormDigit, ProFormSelect, ProFormText, ProFormTreeSelect, ProTable } from '@ant-design/pro-components';
+import {
+  ModalForm,
+  PageContainer,
+  ProFormDigit,
+  ProFormSelect,
+  ProFormText,
+  ProFormTreeSelect,
+  ProTable,
+} from '@ant-design/pro-components';
 import { App, Button, Popconfirm, Space, Tag } from 'antd';
 import React, { useRef, useState } from 'react';
-import { addMenu, listMenu, removeMenu, updateMenu, type SysMenu } from '@/services/ruoyi/system/menu';
+import {
+  addMenu,
+  listMenu,
+  removeMenu,
+  type SysMenu,
+  updateMenu,
+} from '@/services/robbydata/system/menu';
 
 const MENU_TYPE_MAP: Record<string, { text: string; color: string }> = {
   M: { text: '目录', color: 'blue' },
@@ -12,7 +26,10 @@ const MENU_TYPE_MAP: Record<string, { text: string; color: string }> = {
 };
 
 /** 平铺列表 → 树（按 parentId 关联，root parentId=0） */
-function buildTree<T extends { menuId?: number; parentId?: number }>(list: T[], rootId = 0): T[] {
+function buildTree<T extends { menuId?: number; parentId?: number }>(
+  list: T[],
+  rootId = 0,
+): T[] {
   const map = new Map<number, T & { children?: T[] }>();
   list.forEach((item) => map.set(item.menuId!, { ...item, children: [] }));
   const tree: T[] = [];
@@ -29,7 +46,9 @@ function buildTree<T extends { menuId?: number; parentId?: number }>(list: T[], 
 }
 
 /** 菜单树 → TreeSelect 数据格式 {title, value, children} */
-function toTreeSelectData(list: SysMenu[]): { title: string; value: number; children?: any[] }[] {
+function toTreeSelectData(
+  list: SysMenu[],
+): { title: string; value: number; children?: any[] }[] {
   return list.map((m) => ({
     title: m.menuName || '',
     value: m.menuId!,
@@ -38,7 +57,7 @@ function toTreeSelectData(list: SysMenu[]): { title: string; value: number; chil
 }
 
 const MenuList: React.FC = () => {
-  const actionRef = useRef<ActionType>();
+  const actionRef = useRef<ActionType>(null);
   const { message } = App.useApp();
   const [modalVisible, setModalVisible] = useState(false);
   const [currentRow, setCurrentRow] = useState<SysMenu | undefined>();
@@ -59,7 +78,11 @@ const MenuList: React.FC = () => {
   const handleSubmit = async (values: SysMenu) => {
     const isEdit = !!currentRow?.menuId;
     try {
-      const data = { ...values, menuId: currentRow?.menuId, parentId: values.parentId ?? 0 };
+      const data = {
+        ...values,
+        menuId: currentRow?.menuId,
+        parentId: values.parentId ?? 0,
+      };
       const res = isEdit ? await updateMenu(data) : await addMenu(data);
       if (res.code === 0) {
         message.success(isEdit ? '修改成功' : '新增成功');
@@ -92,19 +115,31 @@ const MenuList: React.FC = () => {
 
   const columns: ProColumns<SysMenu>[] = [
     { title: '菜单名称', dataIndex: 'menuName', width: 200 },
-    { title: '图标', dataIndex: 'icon', width: 80, hideInSearch: true, render: (_, r) => r.icon || '-' },
-    { title: '排序', dataIndex: 'orderNum', width: 70, hideInSearch: true },
+    {
+      title: '图标',
+      dataIndex: 'icon',
+      width: 80,
+      search: false,
+      render: (_, r) => r.icon || '-',
+    },
+    { title: '排序', dataIndex: 'orderNum', width: 70, search: false },
     {
       title: '类型',
       dataIndex: 'menuType',
       width: 80,
-      hideInSearch: true,
+      search: false,
       render: (_, r) => {
         const t = MENU_TYPE_MAP[r.menuType || ''];
         return t ? <Tag color={t.color}>{t.text}</Tag> : '-';
       },
     },
-    { title: '权限标识', dataIndex: 'perms', width: 200, hideInSearch: true, render: (_, r) => r.perms || '-' },
+    {
+      title: '权限标识',
+      dataIndex: 'perms',
+      width: 200,
+      search: false,
+      render: (_, r) => r.perms || '-',
+    },
     {
       title: '操作',
       key: 'option',
@@ -112,11 +147,23 @@ const MenuList: React.FC = () => {
       valueType: 'option',
       render: (_, record) => (
         <Space>
-          <a key="edit" onClick={() => { setCurrentRow(record); setModalVisible(true); }}>
+          <a
+            key="edit"
+            onClick={() => {
+              setCurrentRow(record);
+              setModalVisible(true);
+            }}
+          >
             <EditOutlined /> 修改
           </a>
-          <Popconfirm key="del" title="确认删除该菜单？" onConfirm={() => handleRemove(record.menuId!)}>
-            <a style={{ color: '#ff4d4f' }}><DeleteOutlined /> 删除</a>
+          <Popconfirm
+            key="del"
+            title="确认删除该菜单？"
+            onConfirm={() => handleRemove(record.menuId!)}
+          >
+            <a style={{ color: '#ff4d4f' }}>
+              <DeleteOutlined /> 删除
+            </a>
           </Popconfirm>
         </Space>
       ),
@@ -133,8 +180,15 @@ const MenuList: React.FC = () => {
         pagination={false}
         expandable={{ defaultExpandAllRows: false }}
         toolBarRender={() => [
-          <Button key="add" type="primary" icon={<PlusOutlined />}
-            onClick={() => { setCurrentRow(undefined); setModalVisible(true); }}>
+          <Button
+            key="add"
+            type="primary"
+            icon={<PlusOutlined />}
+            onClick={() => {
+              setCurrentRow(undefined);
+              setModalVisible(true);
+            }}
+          >
             新增
           </Button>,
         ]}
@@ -150,7 +204,15 @@ const MenuList: React.FC = () => {
         title={currentRow?.menuId ? '修改菜单' : '新增菜单'}
         open={modalVisible}
         onOpenChange={setModalVisible}
-        initialValues={currentRow || { menuType: 'C', status: '0', visible: '0', orderNum: 0, isFrame: false }}
+        initialValues={
+          currentRow || {
+            menuType: 'C',
+            status: '0',
+            visible: '0',
+            orderNum: 0,
+            isFrame: false,
+          }
+        }
         modalProps={{ destroyOnClose: true, width: 640 }}
         onFinish={async (values) => handleSubmit(values)}
       >
@@ -160,7 +222,13 @@ const MenuList: React.FC = () => {
           placeholder="不选则为顶级"
           allowClear
           fieldProps={{
-            treeData: [{ title: '主类目', value: 0, children: toTreeSelectData(menuTree) }],
+            treeData: [
+              {
+                title: '主类目',
+                value: 0,
+                children: toTreeSelectData(menuTree),
+              },
+            ],
             treeDefaultExpandAll: true,
             treeNodeFilterProp: 'title',
           }}
@@ -180,13 +248,29 @@ const MenuList: React.FC = () => {
           label="菜单名称"
           rules={[{ required: true, message: '请输入菜单名称' }]}
         />
-        <ProFormDigit name="orderNum" label="显示排序" min={0} fieldProps={{ precision: 0 }} />
-        <ProFormText name="perms" label="权限标识" placeholder="如 system:user:list" />
-        <ProFormText name="icon" label="菜单图标" placeholder="如 user、setting" />
+        <ProFormDigit
+          name="orderNum"
+          label="显示排序"
+          min={0}
+          fieldProps={{ precision: 0 }}
+        />
+        <ProFormText
+          name="perms"
+          label="权限标识"
+          placeholder="如 system:user:list"
+        />
+        <ProFormText
+          name="icon"
+          label="菜单图标"
+          placeholder="如 user、setting"
+        />
         <ProFormSelect
           name="status"
           label="状态"
-          options={[{ value: '0', label: '正常' }, { value: '1', label: '停用' }]}
+          options={[
+            { value: '0', label: '正常' },
+            { value: '1', label: '停用' },
+          ]}
         />
       </ModalForm>
     </PageContainer>
