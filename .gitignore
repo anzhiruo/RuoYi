@@ -41,6 +41,10 @@ nbdist/
 *.xml.versionsBackup
 *.swp
 
+######################################################################
+# Local config (contains secrets, do not commit)
+application-local.yml
+
 !*/build/*.java
 !*/build/*.html
 !*/build/*.xml
