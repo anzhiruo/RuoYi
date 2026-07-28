@@ -60,35 +60,33 @@ export interface LoginResult {
   message?: string;
 }
 
-/** 服务器监控 —— CPU（/monitor/server 响应 data.cpu） */
+/** 服务器监控 —— CPU（sys/used/wait/free/total 均为百分比 0-100） */
 export interface ServerCpu {
   cpuNum: number; // 核心数
-  total: string; // 总使用率 %
-  sys: string; // 系统使用率 %
-  user: string; // 用户使用率 %
-  wait: string; // 等待率 %
-  free: string; // 空闲率 %
+  total: number; // 总使用率（%）
+  sys: number; // 系统使用率（%）
+  used: number; // 用户使用率（%）
+  wait: number; // IO 等待率（%）
+  free: number; // 空闲率（%）
 }
 
-/** 服务器监控 —— 内存 */
+/** 服务器监控 —— 内存（后端已换算为 GB） */
 export interface ServerMem {
-  total: string; // 内存总量
-  used: string; // 已用内存
-  free: string; // 剩余内存
-  usage: number; // 使用率 %
+  total: number; // 内存总量（GB）
+  used: number; // 已用（GB）
+  free: number; // 剩余（GB）
+  usage: number; // 使用率（0-100）
 }
 
-/** 服务器监控 —— JVM */
+/** 服务器监控 —— JVM（后端已换算为 MB） */
 export interface ServerJvm {
-  total: string; // JVM 总内存
-  max: string; // JVM 最大内存
-  free: string; // JVM 空闲内存
+  total: number; // JVM 已分配内存（MB）
+  max: number; // JVM 最大内存（MB）
+  free: number; // JVM 空闲内存（MB）
+  used: number; // JVM 已用内存（MB）
+  usage: number; // 使用率（0-100）
   version: string; // JDK 版本
   home: string; // JVM 路径
-  name: string; // JVM 名称
-  startTime: string; // 启动时间
-  runTime: string; // 运行时长
-  inputArgs: string; // 启动参数
 }
 
 /** 服务器监控 —— 系统信息 */

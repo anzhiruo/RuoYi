@@ -49,4 +49,12 @@ export default {
   'menu.editor.flow': '流程編輯器',
   'menu.editor.mind': '腦圖編輯器',
   'menu.editor.koni': '拓撲編輯器',
+  'menu.account-center': '個人中心',
+  'menu.system': '系統管理',
+  'menu.system.user': '用戶管理',
+  'menu.system.role': '角色管理',
+  'menu.system.menu': '菜單管理',
+  'menu.system.dept': '部門管理',
+  'menu.system.dict': '字典管理',
+  'menu.system.post': '崗位管理',
 };

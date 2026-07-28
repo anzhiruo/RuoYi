@@ -51,4 +51,12 @@ export default {
   'menu.editor.flow': 'Flow Editor',
   'menu.editor.mind': 'Mind Editor',
   'menu.editor.koni': 'Koni Editor',
+  'menu.account-center': 'Central da Conta',
+  'menu.system': 'Gerenciamento do Sistema',
+  'menu.system.user': 'Gerenciamento de Usuários',
+  'menu.system.role': 'Gerenciamento de Funções',
+  'menu.system.menu': 'Gerenciamento de Menu',
+  'menu.system.dept': 'Gerenciamento de Departamentos',
+  'menu.system.dict': 'Gerenciamento de Dicionário',
+  'menu.system.post': 'Gerenciamento de Cargos',
 };

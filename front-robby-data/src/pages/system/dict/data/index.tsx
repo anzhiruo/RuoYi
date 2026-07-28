@@ -204,7 +204,7 @@ const DictDataList: React.FC = () => {
             dictSort: 0,
           }
         }
-        modalProps={{ destroyOnClose: true, width: 600 }}
+        modalProps={{ destroyOnHidden: true, width: 600 }}
         onFinish={async (values) => handleSubmit(values)}
       >
         <ProFormText

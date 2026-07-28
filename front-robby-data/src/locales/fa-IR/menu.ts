@@ -49,4 +49,12 @@ export default {
   'menu.editor.flow': 'ویرایشگر جریان',
   'menu.editor.mind': 'ویرایشگر ذهن',
   'menu.editor.koni': 'ویرایشگر Koni',
+  'menu.account-center': 'مرکز حساب',
+  'menu.system': 'مدیریت سیستم',
+  'menu.system.user': 'مدیریت کاربران',
+  'menu.system.role': 'مدیریت نقش‌ها',
+  'menu.system.menu': 'مدیریت منو',
+  'menu.system.dept': 'مدیریت دپارتمان',
+  'menu.system.dict': 'مدیریت دیکشنری',
+  'menu.system.post': 'مدیریت پست',
 };

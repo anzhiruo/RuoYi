@@ -213,7 +213,7 @@ const MenuList: React.FC = () => {
             isFrame: false,
           }
         }
-        modalProps={{ destroyOnClose: true, width: 640 }}
+        modalProps={{ destroyOnHidden: true, width: 640 }}
         onFinish={async (values) => handleSubmit(values)}
       >
         <ProFormTreeSelect

@@ -50,4 +50,12 @@ export default {
   'menu.editor.flow': 'Penyusun Alur',
   'menu.editor.mind': 'Penyusun Mind',
   'menu.editor.koni': 'Penyusun Koni',
+  'menu.account-center': 'Detail Akun',
+  'menu.system': 'Manajemen Sistem',
+  'menu.system.user': 'Manajemen Pengguna',
+  'menu.system.role': 'Manajemen Peran',
+  'menu.system.menu': 'Manajemen Menu',
+  'menu.system.dept': 'Manajemen Departemen',
+  'menu.system.dict': 'Manajemen Kamus',
+  'menu.system.post': 'Manajemen Jabatan',
 };

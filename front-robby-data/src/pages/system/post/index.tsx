@@ -152,7 +152,7 @@ const PostList: React.FC = () => {
         open={modalVisible}
         onOpenChange={setModalVisible}
         initialValues={currentRow || { status: '0', postSort: 0 }}
-        modalProps={{ destroyOnClose: true, width: 560 }}
+        modalProps={{ destroyOnHidden: true, width: 560 }}
         onFinish={async (values) => handleSubmit(values)}
       >
         <ProFormText

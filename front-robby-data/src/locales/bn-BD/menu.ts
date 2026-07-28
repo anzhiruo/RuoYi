@@ -49,4 +49,12 @@ export default {
   'menu.editor.flow': 'ফ্লো এডিটর',
   'menu.editor.mind': 'মাইন্ড এডিটর',
   'menu.editor.koni': 'কোনি সম্পাদক',
+  'menu.account-center': 'অ্যাকাউন্ট কেন্দ্র',
+  'menu.system': 'সিস্টেম ব্যবস্থাপনা',
+  'menu.system.user': 'ব্যবহারকারী ব্যবস্থাপনা',
+  'menu.system.role': 'ভূমিকা ব্যবস্থাপনা',
+  'menu.system.menu': 'মেনু ব্যবস্থাপনা',
+  'menu.system.dept': 'বিভাগ ব্যবস্থাপনা',
+  'menu.system.dict': 'অভিধান ব্যবস্থাপনা',
+  'menu.system.post': 'পদ ব্যবস্থাপনা',
 };

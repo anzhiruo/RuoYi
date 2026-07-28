@@ -50,4 +50,12 @@ export default {
   'menu.editor.mind': 'Mind Editor',
   'menu.editor.koni': 'Koni Editor',
   'menu.chatbot': 'AI Assistant',
+  'menu.account-center': 'Account Center',
+  'menu.system': 'System Management',
+  'menu.system.user': 'User Management',
+  'menu.system.role': 'Role Management',
+  'menu.system.menu': 'Menu Management',
+  'menu.system.dept': 'Department Management',
+  'menu.system.dict': 'Dictionary Management',
+  'menu.system.post': 'Post Management',
 };

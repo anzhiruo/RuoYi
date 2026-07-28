@@ -67,7 +67,9 @@ const QUICK_ENTRIES: QuickEntry[] = [
 
 const useStyles = createStyles(({ token, css }) => ({
   page: css`
+    width: 100%;
     max-width: 1200px;
+    margin: 0 auto;
   `,
   hero: css`
     display: flex;
@@ -110,22 +112,29 @@ const useStyles = createStyles(({ token, css }) => ({
   `,
   statStrip: css`
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    padding: 22px 0;
+    grid-template-columns: 1fr;
     border-top: 1px solid ${token.colorBorderSecondary};
-    border-bottom: 1px solid ${token.colorBorderSecondary};
     margin-bottom: 40px;
+    @media (min-width: ${token.screenSM}px) {
+      grid-template-columns: repeat(4, 1fr);
+      border-bottom: 1px solid ${token.colorBorderSecondary};
+    }
   `,
   statItem: css`
-    padding: 0 28px;
-    border-right: 1px solid ${token.colorBorderSecondary};
+    padding: 16px 0;
+    border-bottom: 1px solid ${token.colorBorderSecondary};
     min-width: 0;
-    &:first-child {
-      padding-left: 0;
-    }
-    &:last-child {
-      border-right: none;
-      padding-right: 0;
+    @media (min-width: ${token.screenSM}px) {
+      padding: 22px 28px;
+      border-bottom: none;
+      border-right: 1px solid ${token.colorBorderSecondary};
+      &:first-child {
+        padding-left: 0;
+      }
+      &:last-child {
+        border-right: none;
+        padding-right: 0;
+      }
     }
   `,
   statLabel: css`
@@ -182,9 +191,12 @@ const useStyles = createStyles(({ token, css }) => ({
   `,
   quickGrid: css`
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: 1fr;
     gap: 12px;
-    @media (min-width: ${token.screenSM}px) {
+    @media (min-width: ${token.screenXS}px) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    @media (min-width: ${token.screenMD}px) {
       grid-template-columns: repeat(3, 1fr);
     }
   `,

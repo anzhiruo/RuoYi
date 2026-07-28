@@ -9,7 +9,7 @@ export default [
     layout: false,
     routes: [
       {
-        name: '登录',
+        name: 'login',
         path: '/user/login',
         component: './user/login',
       },
@@ -18,19 +18,19 @@ export default [
   {
     // 个人中心：顶层路由（带布局），不显示在侧边菜单
     path: '/user/profile',
-    name: '个人中心',
+    name: 'account-center',
     component: './user/profile',
     hideInMenu: true,
   },
   {
     path: '/welcome',
-    name: '首页',
+    name: 'home',
     icon: 'home',
     component: './Welcome',
   },
   {
     path: '/system',
-    name: '系统管理',
+    name: 'system',
     icon: 'crown',
     access: 'canAdmin',
     routes: [
@@ -40,60 +40,53 @@ export default [
       },
       {
         path: '/system/user',
-        name: '用户管理',
+        name: 'user',
         icon: 'user',
         access: 'canAdmin',
         component: './system/user',
       },
       {
         path: '/system/role',
-        name: '角色管理',
+        name: 'role',
         icon: 'team',
         access: 'canAdmin',
         component: './system/role',
       },
       {
         path: '/system/menu',
-        name: '菜单管理',
+        name: 'menu',
         icon: 'menu',
         access: 'canAdmin',
         component: './system/menu',
       },
       {
         path: '/system/dept',
-        name: '部门管理',
+        name: 'dept',
         icon: 'apartment',
         access: 'canAdmin',
         component: './system/dept',
       },
       {
         path: '/system/dict',
-        name: '字典管理',
+        redirect: '/system/dict/type',
+      },
+      {
+        path: '/system/dict/type',
+        name: 'dict',
         icon: 'book',
         access: 'canAdmin',
-        routes: [
-          {
-            path: '/system/dict',
-            redirect: '/system/dict/type',
-          },
-          {
-            path: '/system/dict/type',
-            name: '字典类型',
-            access: 'canAdmin',
-            component: './system/dict/type',
-          },
-          {
-            path: '/system/dict/data',
-            name: '字典数据',
-            access: 'canAdmin',
-            component: './system/dict/data',
-            hideInMenu: true,
-          },
-        ],
+        component: './system/dict/type',
+      },
+      {
+        path: '/system/dict/data',
+        name: 'data',
+        access: 'canAdmin',
+        component: './system/dict/data',
+        hideInMenu: true,
       },
       {
         path: '/system/post',
-        name: '岗位管理',
+        name: 'post',
         icon: 'idcard',
         access: 'canAdmin',
         component: './system/post',

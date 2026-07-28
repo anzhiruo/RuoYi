@@ -15,12 +15,12 @@ exports[`Login Page (peek-login design) > should render the login form without a
     <h1
       class="peek-login-form-title"
     >
-      进入若依管理系统
+      进入RobbyData管理系统
     </h1>
     <p
       class="peek-login-form-subtitle"
     >
-      基于 Ant Design Pro 的若依前端 · 集中管理你的业务与数据
+      基于 Ant Design Pro 的RobbyData前端 · 集中管理你的业务与数据
     </p>
   </div>
   <form

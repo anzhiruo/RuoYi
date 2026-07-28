@@ -51,7 +51,12 @@ public class Cpu
 
     public double getTotal()
     {
-        return Arith.round(Arith.mul(total, 100), 2);
+        if (total <= 0)
+        {
+            return 0;
+        }
+        // 总使用率 = (总 tick - 空闲 tick) / 总 tick * 100
+        return Arith.round(Arith.mul(Arith.div(total - free, total, 4), 100), 2);
     }
 
     public void setTotal(double total)
@@ -61,6 +66,10 @@ public class Cpu
 
     public double getSys()
     {
+        if (total <= 0)
+        {
+            return 0;
+        }
         return Arith.round(Arith.mul(sys / total, 100), 2);
     }
 
@@ -71,6 +80,10 @@ public class Cpu
 
     public double getUsed()
     {
+        if (total <= 0)
+        {
+            return 0;
+        }
         return Arith.round(Arith.mul(used / total, 100), 2);
     }
 
@@ -81,6 +94,10 @@ public class Cpu
 
     public double getWait()
     {
+        if (total <= 0)
+        {
+            return 0;
+        }
         return Arith.round(Arith.mul(wait / total, 100), 2);
     }
 
@@ -91,6 +108,10 @@ public class Cpu
 
     public double getFree()
     {
+        if (total <= 0)
+        {
+            return 0;
+        }
         return Arith.round(Arith.mul(free / total, 100), 2);
     }
 

@@ -182,7 +182,7 @@ const DeptList: React.FC = () => {
         open={modalVisible}
         onOpenChange={setModalVisible}
         initialValues={currentRow || { status: '0', orderNum: 0 }}
-        modalProps={{ destroyOnClose: true, width: 600 }}
+        modalProps={{ destroyOnHidden: true, width: 600 }}
         onFinish={async (values) => handleSubmit(values)}
       >
         <ProFormTreeSelect

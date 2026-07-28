@@ -49,4 +49,12 @@ export default {
   'menu.editor.flow': 'フローエディタ',
   'menu.editor.mind': 'マインドエディター',
   'menu.editor.koni': 'コニエディター',
+  'menu.account-center': 'アカウントセンター',
+  'menu.system': 'システム管理',
+  'menu.system.user': 'ユーザー管理',
+  'menu.system.role': '役割管理',
+  'menu.system.menu': 'メニュー管理',
+  'menu.system.dept': '部門管理',
+  'menu.system.dict': '辞書管理',
+  'menu.system.post': 'ポスト管理',
 };

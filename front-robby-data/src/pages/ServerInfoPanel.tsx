@@ -139,10 +139,38 @@ const useStyles = createStyles(({ token, css }) => ({
   `,
 }));
 
-/** 解析后端百分比字符串/数字为 0-100 的数值 */
+/** 解析后端百分比字符串/数字为 0-100 的数值（磁盘使用率用） */
 const pct = (v: string | number | undefined): number => {
   const n = typeof v === 'number' ? v : parseFloat(String(v ?? ''));
   return Number.isFinite(n) ? Math.min(100, Math.max(0, n)) : 0;
+};
+
+/** 安全百分比：part/total*100，total<=0 时返回 0（避免 NaN） */
+const ratioPct = (part?: number, total?: number): number => {
+  const t = Number(total) || 0;
+  const p = Number(part) || 0;
+  return t > 0 ? Math.min(100, Math.max(0, (p / t) * 100)) : 0;
+};
+
+/** 百分比格式化：整数不补零，非整数保留两位小数 */
+const fmtPct = (n: number): string => {
+  if (!Number.isFinite(n)) return '0%';
+  return Number.isInteger(n) ? `${n}%` : `${n.toFixed(2)}%`;
+};
+
+/** GB 数值格式化为 "xx.xx GB"，非有限数或负数返回 "-"（0 显示 "0.00 GB"） */
+const fmtGB = (v?: number): string => {
+  const n = Number(v);
+  if (!Number.isFinite(n) || n < 0) return '-';
+  return `${n.toFixed(2)} GB`;
+};
+
+/** MB 数值格式化为 GB/MB，非有限数或负数返回 "-"（0 显示 "0.00 MB"） */
+const fmtMB = (v?: number): string => {
+  const n = Number(v);
+  if (!Number.isFinite(n) || n < 0) return '-';
+  if (n >= 1024) return `${(n / 1024).toFixed(2)} GB`;
+  return `${n.toFixed(2)} MB`;
 };
 
 const ServerInfoPanel: React.FC = () => {
@@ -169,7 +197,7 @@ const ServerInfoPanel: React.FC = () => {
       };
       const status = e?.response?.status ?? e?.info?.code;
       if (status === 403) {
-        setError('无权限查看服务器信息（需 monitor:server:list 权限）');
+        setError('无权限查看服务器信息（需 monitor:server:view 权限）');
       } else {
         setError(e?.message || '服务器信息暂不可用');
       }
@@ -182,12 +210,28 @@ const ServerInfoPanel: React.FC = () => {
     loadServer();
   }, [loadServer]);
 
-  // JVM 无 usage 字段，按 total/free 估算（二者同单位，parseFloat 即可比较）
-  const jvmUsage = (() => {
-    const t = parseFloat(String(data?.jvm?.total ?? '0'));
-    const f = parseFloat(String(data?.jvm?.free ?? '0'));
-    return t > 0 ? Math.min(100, Math.max(0, ((t - f) / t) * 100)) : 0;
-  })();
+  // 后端已提供 usage；若缺失则按 total/used 比例兜底
+  const memUsage = Number.isFinite(data?.mem?.usage)
+    ? (data?.mem?.usage ?? 0)
+    : ratioPct(data?.mem?.used, data?.mem?.total);
+
+  const jvmTotal = Number(data?.jvm?.total ?? 0);
+  const jvmFree = Number(data?.jvm?.free ?? 0);
+  const jvmUsage = Number.isFinite(data?.jvm?.usage)
+    ? (data?.jvm?.usage ?? 0)
+    : jvmTotal > 0
+      ? Math.min(100, Math.max(0, ((jvmTotal - jvmFree) / jvmTotal) * 100))
+      : 0;
+
+  // 后端 Cpu.total：修复后返回真实总使用率百分比；旧后端返回的是 tick×100（>100）。
+  // 这里做兼容：total 在 0-100 之间直接用；total=0（无法计算）显示 0%；>100（旧后端）用 100-空闲率兜底。
+  const cpuTotalRaw = Number(data?.cpu?.total ?? 0);
+  const cpuUsage =
+    cpuTotalRaw > 0 && cpuTotalRaw <= 100
+      ? cpuTotalRaw
+      : cpuTotalRaw === 0
+        ? 0
+        : Math.min(100, Math.max(0, 100 - Number(data?.cpu?.free ?? 0)));
 
   return (
     <section className={styles.section}>
@@ -249,22 +293,27 @@ const ServerInfoPanel: React.FC = () => {
                 </span>
               </div>
               <Progress
-                percent={pct(data.cpu?.total)}
+                percent={cpuUsage}
                 size="small"
                 status="active"
+                format={(p) => fmtPct(p ?? 0)}
               />
               <div className={styles.metricRows}>
                 <div className={styles.metricRow}>
                   <span>系统使用率</span>
-                  <span>{data.cpu?.sys ?? '-'}</span>
+                  <span>{fmtPct(data.cpu?.sys ?? 0)}</span>
                 </div>
                 <div className={styles.metricRow}>
                   <span>用户使用率</span>
-                  <span>{data.cpu?.user ?? '-'}</span>
+                  <span>{fmtPct(data.cpu?.used ?? 0)}</span>
+                </div>
+                <div className={styles.metricRow}>
+                  <span>IO 等待率</span>
+                  <span>{fmtPct(data.cpu?.wait ?? 0)}</span>
                 </div>
                 <div className={styles.metricRow}>
                   <span>空闲率</span>
-                  <span>{data.cpu?.free ?? '-'}</span>
+                  <span>{fmtPct(data.cpu?.free ?? 0)}</span>
                 </div>
               </div>
             </div>
@@ -273,26 +322,27 @@ const ServerInfoPanel: React.FC = () => {
               <div className={styles.metricHead}>
                 <span className={styles.metricTitle}>内存</span>
                 <span className={styles.metricSub}>
-                  {data.mem?.total ?? '-'}
+                  {fmtGB(data.mem?.total)}
                 </span>
               </div>
               <Progress
-                percent={pct(data.mem?.usage)}
+                percent={memUsage}
                 size="small"
                 status="active"
+                format={(p) => fmtPct(p ?? 0)}
               />
               <div className={styles.metricRows}>
                 <div className={styles.metricRow}>
                   <span>已用</span>
-                  <span>{data.mem?.used ?? '-'}</span>
+                  <span>{fmtGB(data.mem?.used)}</span>
                 </div>
                 <div className={styles.metricRow}>
                   <span>剩余</span>
-                  <span>{data.mem?.free ?? '-'}</span>
+                  <span>{fmtGB(data.mem?.free)}</span>
                 </div>
                 <div className={styles.metricRow}>
                   <span>使用率</span>
-                  <span>{pct(data.mem?.usage).toFixed(1)}%</span>
+                  <span>{fmtPct(memUsage)}</span>
                 </div>
               </div>
             </div>
@@ -301,24 +351,29 @@ const ServerInfoPanel: React.FC = () => {
               <div className={styles.metricHead}>
                 <span className={styles.metricTitle}>JVM</span>
                 <span className={styles.metricSub}>
-                  {data.jvm?.name || '-'}
+                  {data.jvm?.version || '-'}
                 </span>
               </div>
-              <Progress percent={jvmUsage} size="small" status="active" />
+              <Progress
+                percent={jvmUsage}
+                size="small"
+                status="active"
+                format={(p) => fmtPct(p ?? 0)}
+              />
               <div className={styles.metricRows}>
                 <div className={styles.metricRow}>
-                  <span>已用 / 总量</span>
+                  <span>已用 / 最大</span>
                   <span>
-                    {data.jvm?.total ?? '-'} / {data.jvm?.max ?? '-'}
+                    {fmtMB(data.jvm?.used)} / {fmtMB(data.jvm?.max)}
                   </span>
                 </div>
                 <div className={styles.metricRow}>
-                  <span>JDK 版本</span>
-                  <span>{data.jvm?.version ?? '-'}</span>
+                  <span>空闲</span>
+                  <span>{fmtMB(data.jvm?.free)}</span>
                 </div>
                 <div className={styles.metricRow}>
-                  <span>运行时长</span>
-                  <span>{data.jvm?.runTime ?? '-'}</span>
+                  <span>JVM 路径</span>
+                  <span title={data.jvm?.home}>{data.jvm?.home || '-'}</span>
                 </div>
               </div>
             </div>
@@ -333,7 +388,11 @@ const ServerInfoPanel: React.FC = () => {
                     {disk.dirName}
                   </span>
                   <span className={styles.diskBar}>
-                    <Progress percent={pct(disk.usage)} size="small" />
+                    <Progress
+                      percent={pct(disk.usage)}
+                      size="small"
+                      format={(p) => fmtPct(p ?? 0)}
+                    />
                   </span>
                   <span className={styles.diskMeta}>
                     {disk.used} / {disk.total}

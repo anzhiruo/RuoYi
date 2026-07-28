@@ -245,7 +245,7 @@ const UserList: React.FC = () => {
         open={modalVisible}
         onOpenChange={setModalVisible}
         initialValues={currentRow || { sex: '0', status: '0' }}
-        modalProps={{ destroyOnClose: true, width: 600 }}
+        modalProps={{ destroyOnHidden: true, width: 600 }}
         onFinish={async (values) => {
           return await handleSubmit(values);
         }}
@@ -304,7 +304,7 @@ const UserList: React.FC = () => {
         title="重置密码"
         open={pwdModalVisible}
         onOpenChange={setPwdModalVisible}
-        modalProps={{ destroyOnClose: true, width: 480 }}
+        modalProps={{ destroyOnHidden: true, width: 480 }}
         onFinish={async (values) =>
           handleResetPwd(values as { password: string })
         }
