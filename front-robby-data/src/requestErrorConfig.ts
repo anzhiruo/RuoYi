@@ -1,7 +1,7 @@
 ﻿import type { RequestOptions } from '@@/plugin-request/request';
 import type { RequestConfig } from '@umijs/max';
 import { getIntl, history } from '@umijs/max';
-import { message, notification } from 'antd';
+import { message } from 'antd';
 
 /**
  * RobbyData 后端统一响应结构
@@ -41,45 +41,9 @@ function redirectToLogin() {
  */
 export const errorConfig: RequestConfig = {
   errorConfig: {
-    // 业务错误抛出：code !== 0 视为失败
-    errorThrower: (res) => {
-      const resp = res as unknown as RobbyDataResponse;
-      const code = resp?.code;
-      // RobbyData 约定：数字 0 表示成功；字符串 "1" 表示未登录
-      if (code !== 0 && code !== '0') {
-        const error: any = new Error(resp?.msg || '操作失败');
-        error.name = 'BizError';
-        error.info = {
-          code,
-          msg: resp?.msg,
-          data: resp?.data,
-        };
-        throw error;
-      }
-    },
-    // 错误接收及处理
+    // 错误接收及处理（仅处理网络/HTTP 层错误；业务错误由各页面判断 res.code）
     errorHandler: (error: any, opts: any) => {
       if (opts?.skipErrorHandler) throw error;
-
-      if (error.name === 'BizError') {
-        const info = error.info || {};
-        const code = info.code;
-        const msg = info.msg || '操作失败';
-        // 未登录（code 为字符串 "1"）
-        if (code === '1' || code === 401) {
-          message.warning(msg);
-          redirectToLogin();
-          throw error;
-        }
-        // 权限不足
-        if (code === 403) {
-          message.error('没有权限执行此操作');
-          throw error;
-        }
-        // 其他业务错误
-        message.error(msg);
-        throw error;
-      }
 
       // Axios 层错误
       if (error.response) {
@@ -149,6 +113,18 @@ export const errorConfig: RequestConfig = {
   // 响应拦截器
   responseInterceptors: [
     (response) => {
+      // 会话失效兜底：后端未登录时返回 HTTP 200 + { code: "1" }（注意是字符串）。
+      // 生成代码中的 errorThrower 仅在 data.success === false 时触发，后端无 success
+      // 字段，因此业务错误只能靠此处统一兜底，页面代码各自判断 res.code === 0。
+      const data = (response as any)?.data as RobbyDataResponse | undefined;
+      if (
+        data &&
+        typeof data === 'object' &&
+        !Array.isArray(data) &&
+        data.code === '1'
+      ) {
+        redirectToLogin();
+      }
       return response;
     },
   ],

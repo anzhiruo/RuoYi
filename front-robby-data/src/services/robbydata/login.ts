@@ -30,6 +30,22 @@ export async function login(body: LoginParams, options?: { skipErrorHandler?: bo
 }
 
 /**
+ * 注册（POST form 表单，对接 /register）
+ */
+export async function register(
+  body: { loginName: string; password: string; userName?: string },
+  options?: { skipErrorHandler?: boolean },
+) {
+  return request<RobbyDataResult>('/register', {
+    method: 'POST',
+    requestType: 'form',
+    data: body,
+    skipErrorHandler: true,
+    ...(options || {}),
+  });
+}
+
+/**
  * 登出（GET /logout，Shiro 销毁 session）
  */
 export async function logout(options?: { skipErrorHandler?: boolean }) {

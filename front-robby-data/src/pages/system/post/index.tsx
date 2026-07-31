@@ -10,6 +10,7 @@ import {
 } from '@ant-design/pro-components';
 import { App, Button, Popconfirm, Space, Tag } from 'antd';
 import React, { useRef, useState } from 'react';
+import { Auth } from '@/components';
 import {
   addPost,
   listPost,
@@ -82,24 +83,28 @@ const PostList: React.FC = () => {
       valueType: 'option',
       render: (_, record) => (
         <Space>
-          <a
-            key="edit"
-            onClick={() => {
-              setCurrentRow(record);
-              setModalVisible(true);
-            }}
-          >
-            <EditOutlined /> 修改
-          </a>
-          <Popconfirm
-            key="del"
-            title="确认删除该岗位？"
-            onConfirm={() => handleRemove(String(record.postId))}
-          >
-            <a style={{ color: '#ff4d4f' }}>
-              <DeleteOutlined /> 删除
+          <Auth perm="system:post:edit">
+            <a
+              key="edit"
+              onClick={() => {
+                setCurrentRow(record);
+                setModalVisible(true);
+              }}
+            >
+              <EditOutlined /> 修改
             </a>
-          </Popconfirm>
+          </Auth>
+          <Auth perm="system:post:remove">
+            <Popconfirm
+              key="del"
+              title="确认删除该岗位？"
+              onConfirm={() => handleRemove(String(record.postId))}
+            >
+              <a style={{ color: '#ff4d4f' }}>
+                <DeleteOutlined /> 删除
+              </a>
+            </Popconfirm>
+          </Auth>
         </Space>
       ),
     },
@@ -113,17 +118,18 @@ const PostList: React.FC = () => {
         rowKey="postId"
         search={{ labelWidth: 'auto' }}
         toolBarRender={() => [
-          <Button
-            key="add"
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={() => {
-              setCurrentRow(undefined);
-              setModalVisible(true);
-            }}
-          >
-            新增
-          </Button>,
+          <Auth key="add" perm="system:post:add">
+            <Button
+              type="primary"
+              icon={<PlusOutlined />}
+              onClick={() => {
+                setCurrentRow(undefined);
+                setModalVisible(true);
+              }}
+            >
+              新增
+            </Button>
+          </Auth>,
         ]}
         request={async (params) => {
           try {

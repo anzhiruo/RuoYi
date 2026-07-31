@@ -15,6 +15,7 @@ import { createStyles } from 'antd-style';
 import dayjs from 'dayjs';
 import 'dayjs/locale/zh-cn';
 import React, { useEffect, useState } from 'react';
+import { getRoutePermissionMap } from '@/utils/routeAccess';
 import ServerInfoPanel from './ServerInfoPanel';
 
 dayjs.locale('zh-cn');
@@ -279,7 +280,14 @@ const Welcome: React.FC = () => {
   }, []);
 
   const userName = currentUser?.userName || '朋友';
-  const visibleEntries = access.canAdmin ? QUICK_ENTRIES : [];
+  // 基于实际权限码过滤快捷入口（超级管理员看到全部，普通用户按权限展示）。
+  // 权限码复用 routeAccess.ts 的路由映射，避免两处重复维护。
+  const routePermissionMap = getRoutePermissionMap();
+  const visibleEntries = QUICK_ENTRIES.filter((entry) => {
+    if (access.isSuperAdmin) return true;
+    const perm = routePermissionMap[entry.path];
+    return perm ? access.hasPerm(perm) : false;
+  });
 
   return (
     <PageContainer

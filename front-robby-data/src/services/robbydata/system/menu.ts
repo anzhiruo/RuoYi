@@ -32,6 +32,8 @@ export interface Ztree {
   open?: boolean;
   /** 是否禁止勾选（按钮等节点） */
   nocheck?: boolean;
+  /** 子节点（前端构树时填充） */
+  children?: Ztree[];
 }
 
 /** 菜单列表（不分页，返回全部，平铺结构，前端按 parentId 构树） */

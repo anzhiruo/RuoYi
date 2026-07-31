@@ -15,6 +15,7 @@ import {
 import { history } from '@umijs/max';
 import { App, Button, Popconfirm, Space, Switch, Tag } from 'antd';
 import React, { useRef, useState } from 'react';
+import { Auth } from '@/components';
 import {
   addDictType,
   listDictType,
@@ -106,32 +107,38 @@ const DictTypeList: React.FC = () => {
       valueType: 'option',
       render: (_, record) => (
         <Space>
-          <a
-            key="data"
-            onClick={() =>
-              history.push(`/system/dict/data?dictType=${record.dictType}`)
-            }
-          >
-            <ProfileOutlined /> 数据
-          </a>
-          <a
-            key="edit"
-            onClick={() => {
-              setCurrentRow(record);
-              setModalVisible(true);
-            }}
-          >
-            <EditOutlined /> 修改
-          </a>
-          <Popconfirm
-            key="del"
-            title="确认删除该字典类型？"
-            onConfirm={() => handleRemove(String(record.dictId))}
-          >
-            <a style={{ color: '#ff4d4f' }}>
-              <DeleteOutlined /> 删除
+          <Auth perm="system:dict:list">
+            <a
+              key="data"
+              onClick={() =>
+                history.push(`/system/dict/data?dictType=${record.dictType}`)
+              }
+            >
+              <ProfileOutlined /> 数据
             </a>
-          </Popconfirm>
+          </Auth>
+          <Auth perm="system:dict:edit">
+            <a
+              key="edit"
+              onClick={() => {
+                setCurrentRow(record);
+                setModalVisible(true);
+              }}
+            >
+              <EditOutlined /> 修改
+            </a>
+          </Auth>
+          <Auth perm="system:dict:remove">
+            <Popconfirm
+              key="del"
+              title="确认删除该字典类型？"
+              onConfirm={() => handleRemove(String(record.dictId))}
+            >
+              <a style={{ color: '#ff4d4f' }}>
+                <DeleteOutlined /> 删除
+              </a>
+            </Popconfirm>
+          </Auth>
         </Space>
       ),
     },
@@ -145,17 +152,18 @@ const DictTypeList: React.FC = () => {
         rowKey="dictId"
         search={{ labelWidth: 'auto' }}
         toolBarRender={() => [
-          <Button
-            key="add"
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={() => {
-              setCurrentRow(undefined);
-              setModalVisible(true);
-            }}
-          >
-            新增
-          </Button>,
+          <Auth key="add" perm="system:dict:add">
+            <Button
+              type="primary"
+              icon={<PlusOutlined />}
+              onClick={() => {
+                setCurrentRow(undefined);
+                setModalVisible(true);
+              }}
+            >
+              新增
+            </Button>
+          </Auth>,
         ]}
         request={async (params) => {
           try {

@@ -11,6 +11,7 @@ import {
 import { useSearchParams } from '@umijs/max';
 import { App, Button, Popconfirm, Space, Tag } from 'antd';
 import React, { useRef, useState } from 'react';
+import { Auth } from '@/components';
 import {
   addDictData,
   listDictData,
@@ -126,24 +127,28 @@ const DictDataList: React.FC = () => {
       valueType: 'option',
       render: (_, record) => (
         <Space>
-          <a
-            key="edit"
-            onClick={() => {
-              setCurrentRow(record);
-              setModalVisible(true);
-            }}
-          >
-            <EditOutlined /> 修改
-          </a>
-          <Popconfirm
-            key="del"
-            title="确认删除该字典数据？"
-            onConfirm={() => handleRemove(String(record.dictCode))}
-          >
-            <a style={{ color: '#ff4d4f' }}>
-              <DeleteOutlined /> 删除
+          <Auth perm="system:dict:edit">
+            <a
+              key="edit"
+              onClick={() => {
+                setCurrentRow(record);
+                setModalVisible(true);
+              }}
+            >
+              <EditOutlined /> 修改
             </a>
-          </Popconfirm>
+          </Auth>
+          <Auth perm="system:dict:remove">
+            <Popconfirm
+              key="del"
+              title="确认删除该字典数据？"
+              onConfirm={() => handleRemove(String(record.dictCode))}
+            >
+              <a style={{ color: '#ff4d4f' }}>
+                <DeleteOutlined /> 删除
+              </a>
+            </Popconfirm>
+          </Auth>
         </Space>
       ),
     },
@@ -158,17 +163,18 @@ const DictDataList: React.FC = () => {
         search={{ labelWidth: 'auto' }}
         form={{ initialValues: { dictType: dictTypeFromUrl } }}
         toolBarRender={() => [
-          <Button
-            key="add"
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={() => {
-              setCurrentRow(undefined);
-              setModalVisible(true);
-            }}
-          >
-            新增
-          </Button>,
+          <Auth key="add" perm="system:dict:add">
+            <Button
+              type="primary"
+              icon={<PlusOutlined />}
+              onClick={() => {
+                setCurrentRow(undefined);
+                setModalVisible(true);
+              }}
+            >
+              新增
+            </Button>
+          </Auth>,
         ]}
         request={async (params) => {
           try {
