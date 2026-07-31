@@ -38,7 +38,6 @@ import com.ruoyi.framework.shiro.web.filter.online.OnlineSessionFilter;
 import com.ruoyi.framework.shiro.web.filter.sync.SyncOnlineSessionFilter;
 import com.ruoyi.framework.shiro.web.session.OnlineWebSessionManager;
 import com.ruoyi.framework.shiro.web.session.SpringSessionValidationScheduler;
-import at.pollux.thymeleaf.shiro.dialect.ShiroDialect;
 import jakarta.servlet.Filter;
 
 /**
@@ -423,15 +422,6 @@ public class ShiroConfig
         // 被踢出后重定向到的地址；
         kickoutSessionFilter.setKickoutUrl("/login?kickout=1");
         return kickoutSessionFilter;
-    }
-
-    /**
-     * thymeleaf模板引擎和shiro框架的整合
-     */
-    @Bean
-    public ShiroDialect shiroDialect()
-    {
-        return new ShiroDialect();
     }
 
     /**

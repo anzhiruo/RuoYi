@@ -32,7 +32,7 @@ public class CacheController extends BaseController
     @RequiresPermissions("monitor:cache:view")
     @PostMapping("/clearCacheName")
     @ResponseBody
-    public AjaxResult clearCacheName(String cacheName, ModelMap mmap)
+    public AjaxResult clearCacheName(String cacheName)
     {
         cacheService.clearCacheName(cacheName);
         return AjaxResult.success();
@@ -41,7 +41,7 @@ public class CacheController extends BaseController
     @RequiresPermissions("monitor:cache:view")
     @PostMapping("/clearCacheKey")
     @ResponseBody
-    public AjaxResult clearCacheKey(String cacheName, String cacheKey, ModelMap mmap)
+    public AjaxResult clearCacheKey(String cacheName, String cacheKey)
     {
         cacheService.clearCacheKey(cacheName, cacheKey);
         return AjaxResult.success();
@@ -50,7 +50,7 @@ public class CacheController extends BaseController
     @RequiresPermissions("monitor:cache:view")
     @GetMapping("/clearAll")
     @ResponseBody
-    public AjaxResult clearAll(ModelMap mmap)
+    public AjaxResult clearAll()
     {
         cacheService.clearAll();
         return AjaxResult.success();
