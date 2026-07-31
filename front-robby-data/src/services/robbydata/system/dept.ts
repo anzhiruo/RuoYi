@@ -57,3 +57,10 @@ export async function deptTreeData(excludeId?: number) {
     method: 'GET',
   });
 }
+
+/** 导出部门 */
+export async function exportDept(params: Partial<SysDept>) {
+  return request<RobbyDataResult>('/system/dept/export', {
+    method: 'POST', requestType: 'form', data: params,
+  });
+}

@@ -66,3 +66,92 @@ export async function changeRoleStatus(roleId: number, status: string) {
     data: { roleId, status },
   });
 }
+
+/** 保存角色数据权限 */
+export async function saveRoleDataScope(data: {
+  roleId: number;
+  dataScope: string;
+  deptIds?: string;
+}) {
+  return request<RobbyDataResult>('/system/role/authDataScope', {
+    method: 'POST',
+    requestType: 'form',
+    data,
+  });
+}
+
+/** 获取数据权限部门树（带勾选状态） */
+export async function getRoleDeptTree(roleId: number) {
+  return request<{ id: number; pId: number; name: string; checked?: boolean }[]>(
+    '/system/role/deptTreeData',
+    { method: 'GET', params: { roleId } },
+  );
+}
+
+/** 已分配用户列表 */
+export async function allocatedUserList(params: {
+  pageNum?: number;
+  pageSize?: number;
+  roleId?: number;
+  loginName?: string;
+  phonenumber?: string;
+}) {
+  return request<RobbyDataTable>('/system/role/authUser/allocatedList', {
+    method: 'POST',
+    requestType: 'form',
+    data: params,
+  });
+}
+
+/** 未分配用户列表 */
+export async function unallocatedUserList(params: {
+  pageNum?: number;
+  pageSize?: number;
+  roleId?: number;
+  loginName?: string;
+  phonenumber?: string;
+}) {
+  return request<RobbyDataTable>('/system/role/authUser/unallocatedList', {
+    method: 'POST',
+    requestType: 'form',
+    data: params,
+  });
+}
+
+/** 取消单用户授权 */
+export async function cancelAuthUser(userId: number, roleId: number) {
+  return request<RobbyDataResult>('/system/role/authUser/cancel', {
+    method: 'POST',
+    requestType: 'form',
+    data: { userId, roleId },
+  });
+}
+
+/** 批量取消授权 */
+export async function cancelAuthUserAll(roleId: number, userIds: string) {
+  return request<RobbyDataResult>('/system/role/authUser/cancelAll', {
+    method: 'POST',
+    requestType: 'form',
+    data: { roleId, userIds },
+  });
+}
+
+/** 批量授权用户 */
+export async function selectAuthUserAll(roleId: number, userIds: string) {
+  return request<RobbyDataResult>('/system/role/authUser/selectAll', {
+    method: 'POST',
+    requestType: 'form',
+    data: { roleId, userIds },
+  });
+}
+
+/** 导出角色（返回文件流，由调用方触发下载） */
+export async function exportRole(params: RoleListParams) {
+  return request<Blob>('/system/role/export', {
+    method: 'POST',
+    requestType: 'form',
+    data: params,
+    responseType: 'blob',
+    skipErrorHandler: true,
+  });
+}

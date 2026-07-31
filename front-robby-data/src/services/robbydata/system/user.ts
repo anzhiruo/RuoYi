@@ -84,3 +84,47 @@ export async function changeUserStatus(userId: number, status: string) {
     data: { userId, status },
   });
 }
+
+/** 获取部门树数据（用户管理侧边筛选用） */
+export async function getDeptTreeData() {
+  return request<{ id: number; pId: number; name: string }[]>('/system/user/deptTreeData', {
+    method: 'GET',
+  });
+}
+
+/** 为用户分配角色 */
+export async function insertUserAuthRole(userId: number, roleIds: number[]) {
+  return request<RobbyDataResult>('/system/user/authRole/insertAuthRole', {
+    method: 'POST',
+    requestType: 'form',
+    data: { userId, roleIds: roleIds.join(',') },
+  });
+}
+
+/** 导出用户（返回文件流，由调用方触发下载） */
+export async function exportUser(params: UserListParams) {
+  return request<Blob>('/system/user/export', {
+    method: 'POST',
+    requestType: 'form',
+    data: params,
+    responseType: 'blob',
+    skipErrorHandler: true,
+  });
+}
+
+/** 导入用户数据 */
+export async function importUser(formData: FormData) {
+  return request<RobbyDataResult>('/system/user/importData', {
+    method: 'POST',
+    requestType: 'form',
+    data: formData,
+  });
+}
+
+/** 下载导入模板 */
+export async function downloadUserTemplate() {
+  return request<Blob>('/system/user/importTemplate', {
+    method: 'GET',
+    responseType: 'blob',
+  });
+}
