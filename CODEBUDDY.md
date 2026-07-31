@@ -36,7 +36,6 @@ RuoYi/
 ├── ruoyi-system/         # Business logic: domain/mapper/service for sys_* tables
 ├── ruoyi-common/         # Shared: base entities, enums, annotations, utils
 ├── ruoyi-quartz/         # Optional: Quartz-based scheduled task management
-├── ruoyi-generator/      # Optional: Velocity-based code generator
 ├── sql/                  # DB init scripts (ry_20260319.sql, quartz.sql)
 └── pom.xml               # Maven parent POM (all modules)
 ```

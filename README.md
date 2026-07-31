@@ -19,7 +19,6 @@
 ├── ruoyi-system/       # 系统管理业务（用户/角色/菜单/部门等）
 ├── ruoyi-common/       # 通用实体、工具类、注解、异常
 ├── ruoyi-quartz/       # 定时任务模块
-├── ruoyi-generator/    # 代码生成器模块
 └── sql/                # 数据库初始化脚本
 ```
 
