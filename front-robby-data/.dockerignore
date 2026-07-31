@@ -1,0 +1,15 @@
+node_modules
+dist
+.umi
+.umi-production
+.git
+.github
+.claude
+.agents
+.workbuddy
+docs
+tests
+mock
+cloudflare-worker
+coverage
+*.log
