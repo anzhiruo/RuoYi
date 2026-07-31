@@ -12,7 +12,7 @@ import {
 import { App, Button, Form, Popconfirm, Space, Tag } from 'antd';
 import React, { useRef, useState } from 'react';
 import { Auth } from '@/components';
-import IconSelector from '@/components/IconSelector';
+import IconSelector, { renderIcon } from '@/components/IconSelector';
 import {
   addMenu,
   listMenu,
@@ -126,7 +126,7 @@ const MenuList: React.FC = () => {
       dataIndex: 'icon',
       width: 80,
       search: false,
-      render: (_, r) => r.icon || '-',
+      render: (_, r) => renderIcon(r.icon) || '-',
     },
     { title: '排序', dataIndex: 'orderNum', width: 70, search: false },
     {

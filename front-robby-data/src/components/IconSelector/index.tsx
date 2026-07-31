@@ -167,6 +167,169 @@ const ICON_COMPONENTS = {
 };
 
 /** 所有可选图标名（由映射表派生，避免数组与映射两处重复维护） */
-const ICONS = Object.keys(ICON_COMPONENTS);
+export const ICONS = Object.keys(ICON_COMPONENTS);
+
+/**
+ * FontAwesome 类名 -> ICON_COMPONENTS 的 key。
+ * RuoYi 后端默认数据存的是 FontAwesome 字符串（如 "fa fa-gear"），
+ * 列表页需要把这些字符串映射回 Ant Design Icons 才能正确渲染。
+ * 使用数组对避免对象字面量重复 key（Biome noDuplicateObjectKeys）。
+ */
+const FA_ICON_PAIRS: ReadonlyArray<readonly [string, keyof typeof ICON_COMPONENTS]> = [
+  ['gear', 'setting'], ['cog', 'setting'],
+  ['video-camera', 'video-camera'], ['film', 'video-camera'],
+  ['bars', 'menu'], ['navicon', 'menu'], ['list-ul', 'menu'], ['list', 'menu'], ['list-alt', 'menu'],
+  ['tachometer', 'dashboard'], ['dashboard', 'dashboard'],
+  ['server', 'database'],
+  ['desktop', 'desktop'],
+  ['user', 'user'], ['user-secret', 'user'], ['user-circle', 'user'],
+  ['cloud', 'cloud'],
+  ['code', 'code'],
+  ['database', 'database'],
+  ['edit', 'edit'], ['edit-pen', 'edit'], ['pencil', 'edit'],
+  ['envelope', 'mail'], ['envelope-o', 'mail'],
+  ['file-text', 'file'], ['file-text-o', 'file'], ['file', 'file'],
+  ['home', 'home'],
+  ['info-circle', 'info-circle'],
+  ['key', 'key'],
+  ['lock', 'lock'],
+  ['money-bill', 'money-collect'], ['money', 'money-collect'],
+  ['pie-chart', 'pie-chart'],
+  ['shopping-bag', 'shopping'], ['shopping-cart', 'shopping'],
+  ['tag', 'tag'], ['tags', 'tag'],
+  ['trash', 'delete'], ['trash-o', 'delete'],
+  ['university', 'bank'],
+  ['warning', 'warning'], ['exclamation-circle', 'warning'], ['exclamation-triangle', 'warning'],
+  ['wrench', 'tool'],
+  ['book', 'book'],
+  ['bug', 'bug'],
+  ['build', 'build'],
+  ['calendar', 'calendar'],
+  ['camera', 'camera'],
+  ['car', 'car'],
+  ['check-circle', 'check-circle'], ['check', 'check-circle'],
+  ['clock-circle', 'clock-circle'], ['clock-o', 'clock-circle'],
+  ['coffee', 'coffee'],
+  ['compass', 'compass'],
+  ['container', 'container'],
+  ['control', 'control'],
+  ['copy', 'copy'], ['clone', 'copy'],
+  ['copyright', 'copyright'],
+  ['credit-card', 'credit-card'],
+  ['crown', 'crown'],
+  ['customer-service', 'customer-service'],
+  ['delete', 'delete'],
+  ['dingtalk', 'dingtalk'],
+  ['disconnect', 'disconnect'],
+  ['dollar', 'dollar'],
+  ['download', 'download'],
+  ['environment', 'environment'],
+  ['experiment', 'experiment'],
+  ['export', 'export'],
+  ['eye', 'eye'], ['eye-slash', 'eye'],
+  ['filter', 'filter'],
+  ['fire', 'fire'],
+  ['flag', 'flag'],
+  ['folder', 'folder'], ['folder-open', 'folder'],
+  ['frown', 'frown'],
+  ['fund', 'fund'],
+  ['gift', 'gift'],
+  ['global', 'global'],
+  ['gold', 'gold'],
+  ['heart', 'heart'], ['paw', 'heart'],
+  ['idcard', 'idcard'],
+  ['inbox', 'inbox'],
+  ['laptop', 'laptop'],
+  ['layout', 'layout'],
+  ['like', 'like'],
+  ['link', 'link'],
+  ['login', 'login'],
+  ['mail', 'mail'],
+  ['menu', 'menu'],
+  ['message', 'message'],
+  ['mobile', 'mobile'],
+  ['monitor', 'monitor'],
+  ['moon', 'moon'],
+  ['notification', 'notification'],
+  ['number', 'number'], ['calculator', 'number'],
+  ['paper-clip', 'paper-clip'],
+  ['partition', 'partition'], ['sitemap', 'partition'], ['tree', 'partition'],
+  ['phone', 'phone'],
+  ['picture', 'picture'], ['image', 'picture'],
+  ['play-square', 'play-square'],
+  ['printer', 'printer'],
+  ['profile', 'profile'],
+  ['project', 'project'],
+  ['pushpin', 'pushpin'],
+  ['qrcode', 'qrcode'],
+  ['question-circle', 'question-circle'],
+  ['read', 'read'],
+  ['reconciliation', 'reconciliation'],
+  ['rocket', 'rocket'],
+  ['safety', 'safety'], ['shield', 'safety'],
+  ['save', 'save'], ['floppy-o', 'save'],
+  ['scan', 'scan'],
+  ['schedule', 'schedule'],
+  ['search', 'search'],
+  ['security-scan', 'security-scan'],
+  ['select', 'select'],
+  ['send', 'send'], ['paper-plane', 'send'],
+  ['setting', 'setting'], ['settings', 'setting'],
+  ['shop', 'shop'], ['suitcase', 'shop'],
+  ['shopping', 'shopping'],
+  ['signal', 'signal'],
+  ['sisternode', 'sisternode'],
+  ['skin', 'skin'],
+  ['skype', 'skype'],
+  ['slack-square', 'slack-square'],
+  ['sliders', 'sliders'], ['sliders-alt', 'sliders'],
+  ['smile', 'smile'],
+  ['solution', 'solution'],
+  ['sound', 'sound'],
+  ['star', 'star'],
+  ['stop', 'stop'],
+  ['sun', 'sun'],
+  ['switcher', 'switcher'],
+  ['sync', 'sync'],
+  ['table', 'table'], ['table-list', 'table'],
+  ['team', 'team'], ['users', 'team'],
+  ['thunderbolt', 'thunderbolt'], ['bolt', 'thunderbolt'],
+  ['tool', 'tool'], ['tools', 'tool'], ['magic', 'tool'],
+  ['trophy', 'trophy'],
+  ['truck', 'truck'],
+  ['unlock', 'unlock'],
+  ['upload', 'upload'],
+  ['usergroup-add', 'usergroup-add'],
+  ['wallet', 'wallet'],
+  ['wechat', 'wechat'], ['weixin', 'wechat'],
+  ['th', 'appstore'],
+  ['cube', 'build'], ['steam', 'build'],
+  ['circle-o', 'check-circle'],
+  ['percent', 'pie-chart'],
+];
+
+const FA_ICON_MAP: Record<string, keyof typeof ICON_COMPONENTS> = Object.fromEntries(FA_ICON_PAIRS);
+
+/**
+ * 把数据库里存的图标字符串渲染成图标。
+ * 支持两种格式：
+ *   1) FontAwesome 类名，如 "fa fa-gear"、"fa fa-video-camera"、"fa fa-bars"
+ *   2) Ant Design Icons key，如 "setting"、"menu"
+ * 找不到时返回原字符串（兜底，避免静默失败）。
+ */
+export function renderIcon(value?: string | null): React.ReactNode {
+  if (!value) return null;
+  let key: string | undefined;
+  if (value.startsWith('fa fa-')) {
+    key = FA_ICON_MAP[value.slice(6)];
+  } else if (value.startsWith('fa:')) {
+    key = FA_ICON_MAP[value.slice(3)];
+  } else {
+    key = FA_ICON_MAP[value] || value;
+  }
+  if (!key) return value;
+  const Comp = ICON_COMPONENTS[key as keyof typeof ICON_COMPONENTS];
+  return Comp ? React.createElement(Comp, { style: { fontSize: 16 } }) : value;
+}
 
 export default IconSelector;
