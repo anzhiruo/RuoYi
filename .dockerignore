@@ -1,0 +1,24 @@
+# VCS / IDE
+.git
+.gitignore
+.idea
+.workbuddy
+.agents
+.codex
+.github
+
+# 与后端镜像构建无关的目录
+bin
+doc
+sql
+docker
+front-robby-data
+
+# 构建产物 / 依赖
+**/target
+**/node_modules
+*.log
+
+# 本地脚本
+*.bat
+*.sh

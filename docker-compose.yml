@@ -1,0 +1,97 @@
+# ============================================================
+# RuoYi 全栈 Docker 编排
+#   服务：mysql + backend（RuoYi 4.8.3）+ frontend（React + nginx）
+#
+# 用法：
+#   docker compose up -d --build
+# 访问：
+#   前端   http://localhost            （端口 80）
+#   后端   http://localhost:8080       （Swagger / Druid 直连，可选）
+#   数据库 默认不对外暴露端口
+#
+# 说明：本项目（RuoYi 单机版 4.8.3）未使用 Redis，故未包含 Redis 服务。
+# ============================================================
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: ruoyi-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: "123456"
+      MYSQL_DATABASE: ry
+      MYSQL_USER: ruoyi
+      MYSQL_PASSWORD: "123456"
+      TZ: Asia/Shanghai
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_general_ci
+    volumes:
+      - mysql-data:/var/lib/mysql
+      # 首次初始化数据库时自动导入（仅数据卷为空时执行）
+      - ./sql/ry_20260319.sql:/docker-entrypoint-initdb.d/ry_20260319.sql:ro
+      - ./sql/quartz.sql:/docker-entrypoint-initdb.d/quartz.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    networks:
+      - ruoyi-net
+    # 如需本机直连数据库，取消注释：
+    # ports:
+    #   - "3306:3306"
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ruoyi-backend
+    restart: unless-stopped
+    environment:
+      # 覆盖 application-druid.yml 中的数据源，指向 compose 内的 mysql 服务
+      SPRING_DATASOURCE_DRUID_MASTER_URL: "jdbc:mysql://mysql:3306/ry?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=GMT%2B8"
+      SPRING_DATASOURCE_DRUID_MASTER_USERNAME: "ruoyi"
+      SPRING_DATASOURCE_DRUID_MASTER_PASSWORD: "123456"
+      # 上传文件目录（Linux 容器内路径，挂载命名卷持久化）
+      RUOYI_PROFILE: "/home/ruoyi/uploadPath"
+      TZ: Asia/Shanghai
+    volumes:
+      - ruoyi-upload:/home/ruoyi/uploadPath
+    depends_on:
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/80'"]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+    networks:
+      - ruoyi-net
+    ports:
+      # 后端直连端口（可选）；前端默认通过 nginx 同域访问
+      - "8080:80"
+
+  frontend:
+    build:
+      context: ./front-robby-data
+      dockerfile: Dockerfile
+    container_name: ruoyi-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "80:80"
+    networks:
+      - ruoyi-net
+
+volumes:
+  mysql-data:
+  ruoyi-upload:
+
+networks:
+  ruoyi-net:
+    driver: bridge
