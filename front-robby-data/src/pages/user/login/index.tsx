@@ -2,12 +2,13 @@ import {
   EyeInvisibleOutlined,
   EyeOutlined,
   LockOutlined,
+  SafetyOutlined,
   UserOutlined,
 } from '@ant-design/icons';
 import { Helmet } from '@umijs/max';
-import { App, Button, Checkbox, Form, Input } from 'antd';
+import { App, Button, Checkbox, Form, Input, Space } from 'antd';
 import React, { useState } from 'react';
-import { login } from '@/services/robbydata/login';
+import { getCaptchaUrl, login } from '@/services/robbydata/login';
 import AnimatedCharacters from './components/AnimatedCharacters';
 import './index.css';
 
@@ -21,18 +22,23 @@ interface LoginFormValues {
   username: string;
   password: string;
   rememberMe?: boolean;
+  validateCode?: string;
 }
 
 const Login: React.FC = () => {
   const { message } = App.useApp();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [showCaptcha, setShowCaptcha] = useState(false);
 
   // 角色联动动画状态
   const [isTyping, setIsTyping] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [passwordFocused, setPasswordFocused] = useState(false);
   const [passwordLength, setPasswordLength] = useState(0);
+
+  // 验证码刷新 key
+  const [captchaKey, setCaptchaKey] = useState(Date.now());
 
   const handleSubmit = async (values: LoginFormValues) => {
     setLoading(true);
@@ -42,15 +48,19 @@ const Login: React.FC = () => {
         username: values.username,
         password: values.password,
         rememberMe: !!values.rememberMe,
+        validateCode: showCaptcha ? values.validateCode : undefined,
       });
       if (res.code === 0) {
         message.success('登录成功');
         const redirect = getSafeRedirect(
           new URLSearchParams(window.location.search).get('redirect'),
         );
-        // 整页刷新，触发 getInitialState 重新拉取用户/权限信息
         window.location.href = redirect;
         return;
+      }
+      // 如果验证码相关错误，显示验证码
+      if (res.msg?.includes('验证码') || res.msg?.includes('captcha')) {
+        setShowCaptcha(true);
       }
       setError(res.msg || '账号或密码有误，请重新输入');
     } catch (_error) {
@@ -139,6 +149,38 @@ const Login: React.FC = () => {
             </Form.Item>
 
             {error && <div className="peek-login-error-box">{error}</div>}
+
+            {/* 验证码（按需显示） */}
+            {showCaptcha && (
+              <>
+                <div className="peek-login-field-label">验证码</div>
+                <Form.Item
+                  name="validateCode"
+                  rules={[{ required: true, message: '请输入验证码' }]}
+                >
+                  <Space.Compact style={{ width: '100%' }}>
+                    <Input
+                      prefix={<SafetyOutlined className="peek-login-prefix-icon" />}
+                      placeholder="验证码"
+                      style={{ flex: 1 }}
+                    />
+                    <img
+                      src={getCaptchaUrl() + '?t=' + captchaKey}
+                      alt="验证码"
+                      onClick={() => setCaptchaKey(Date.now())}
+                      style={{
+                        width: 100,
+                        height: 40,
+                        cursor: 'pointer',
+                        border: '1px solid #d9d9d9',
+                        borderRadius: '0 6px 6px 0',
+                      }}
+                      title="点击刷新验证码"
+                    />
+                  </Space.Compact>
+                </Form.Item>
+              </>
+            )}
 
             <Form.Item style={{ marginBottom: 0 }}>
               <div className="peek-login-remember-row">

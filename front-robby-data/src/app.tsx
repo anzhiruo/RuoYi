@@ -14,9 +14,15 @@ import { getInfo } from '@/services/robbydata/login';
 import type { CurrentUser } from '@/services/robbydata/typings';
 import defaultSettings from '../config/defaultSettings';
 import { errorConfig } from './requestErrorConfig';
+import { getRoutePermissionMap } from './utils/routeAccess';
 
 const isDev = process.env.NODE_ENV === 'development';
 const loginPath = '/user/login';
+const registerPath = '/user/register';
+const lockPath = '/user/lock';
+
+/** 无需认证的公共页面路径 */
+const PUBLIC_PATHS = [loginPath, registerPath, lockPath];
 
 /**
  * @see https://umijs.org/docs/api/runtime-config#getinitialstate
@@ -55,8 +61,8 @@ export async function getInitialState(): Promise<{
   };
 
   const { location } = history;
-  // 登录页等不需要拉取用户信息
-  if (location.pathname === loginPath) {
+  // 登录页/注册页/锁屏等不需要拉取用户信息
+  if (PUBLIC_PATHS.includes(location.pathname)) {
     return {
       fetchUserInfo,
       settings: defaultSettings as Partial<LayoutSettings>,
@@ -118,6 +124,10 @@ export const layout: RunTimeLayoutConfig = ({
     footerRender: () => <Footer />,
     onPageChange: () => {
       const { location } = history;
+      // 公共页面不需要登录校验
+      if (PUBLIC_PATHS.includes(location.pathname)) {
+        return;
+      }
       // 未登录重定向到登录页
       if (!initialState?.currentUser && location.pathname !== loginPath) {
         history.replace(
@@ -125,6 +135,25 @@ export const layout: RunTimeLayoutConfig = ({
             location.pathname + location.search + location.hash,
           )}`,
         );
+        return;
+      }
+
+      // 已登录时检查页面权限（防止直接 URL 访问无权限页面）
+      if (initialState?.currentUser && initialState?.permissions) {
+        const routePermissionMap = getRoutePermissionMap();
+        const pathname = location.pathname;
+        const requiredPerm = routePermissionMap[pathname];
+
+        if (requiredPerm) {
+          const { roles = [], permissions = [] } = initialState;
+          const isSuperAdmin =
+            roles.includes('admin') || permissions.includes('*:*:*');
+
+          if (!isSuperAdmin && !permissions.includes(requiredPerm)) {
+            history.replace('/exception/403');
+            return;
+          }
+        }
       }
     },
     ErrorBoundary,

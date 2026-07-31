@@ -1,4 +1,4 @@
-import { LogoutOutlined, SettingOutlined } from '@ant-design/icons';
+import { LockOutlined, LogoutOutlined, SettingOutlined } from '@ant-design/icons';
 import { history, useModel } from '@umijs/max';
 import type { MenuProps } from 'antd';
 import { App, Spin } from 'antd';
@@ -15,6 +15,11 @@ const menuItems: MenuProps['items'] = [
     key: 'profile',
     icon: <SettingOutlined />,
     label: '个人中心',
+  },
+  {
+    key: 'lock',
+    icon: <LockOutlined />,
+    label: '锁定屏幕',
   },
   {
     type: 'divider' as const,
@@ -41,6 +46,18 @@ export const AvatarDropdown: React.FC<GlobalHeaderRightProps> = ({
       } catch {
         // 即使后端登出失败，前端也清理状态
       }
+      // 清理 localStorage 中可能存在的持久化数据
+      try {
+        // 清理 antd-pro 相关缓存
+        const keysToRemove: string[] = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && (k.startsWith('umi') || k.startsWith('antd') || k.startsWith('@@'))) {
+            keysToRemove.push(k);
+          }
+        }
+        keysToRemove.forEach((k) => localStorage.removeItem(k));
+      } catch { /* ignore */ }
       startTransition(() => {
         setInitialState((s) => ({
           ...s,
@@ -54,6 +71,10 @@ export const AvatarDropdown: React.FC<GlobalHeaderRightProps> = ({
     }
     if (key === 'profile') {
       history.push('/user/profile');
+      return;
+    }
+    if (key === 'lock') {
+      history.push('/user/lock');
       return;
     }
   };
