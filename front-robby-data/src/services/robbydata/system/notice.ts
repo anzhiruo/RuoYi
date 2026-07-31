@@ -49,3 +49,20 @@ export async function removeNotice(ids: string) {
     method: 'POST', requestType: 'form', data: { ids },
   });
 }
+
+/** 已读用户记录 */
+export interface SysNoticeReadUser {
+  userId?: number;
+  loginName?: string;
+  userName?: string;
+  deptName?: string;
+  phonenumber?: string;
+  readTime?: string;
+}
+
+/** 分页查询已阅读某公告的用户列表 */
+export async function listReadUsers(params: { noticeId: number; pageNum?: number; pageSize?: number; searchValue?: string }) {
+  return request<RobbyDataTable<SysNoticeReadUser>>('/system/notice/readUsers/list', {
+    method: 'POST', requestType: 'form', data: params,
+  });
+}

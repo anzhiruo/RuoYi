@@ -1,4 +1,4 @@
-import { DeleteOutlined, EditOutlined, EyeOutlined, PlusOutlined } from '@ant-design/icons';
+import { DeleteOutlined, EditOutlined, EyeOutlined, PlusOutlined, TeamOutlined } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import {
   ModalForm,
@@ -8,14 +8,16 @@ import {
   ProFormTextArea,
   ProTable,
 } from '@ant-design/pro-components';
-import { App, Button, Descriptions, Drawer, Popconfirm, Space, Tag } from 'antd';
+import { App, Button, Descriptions, Drawer, Modal, Popconfirm, Space, Tag } from 'antd';
 import React, { useRef, useState } from 'react';
 import { Auth } from '@/components';
 import {
   addNotice,
   listNotice,
+  listReadUsers,
   removeNotice,
   type SysNotice,
+  type SysNoticeReadUser,
   updateNotice,
 } from '@/services/robbydata/system/notice';
 
@@ -36,6 +38,10 @@ const NoticeList: React.FC = () => {
   // 详情抽屉
   const [detailVisible, setDetailVisible] = useState(false);
   const [detailRow, setDetailRow] = useState<SysNotice | undefined>();
+  // 已读用户弹窗
+  const [readUsersVisible, setReadUsersVisible] = useState(false);
+  const [readUsersNoticeId, setReadUsersNoticeId] = useState<number | undefined>();
+  const readUsersActionRef = useRef<ActionType>(null);
 
   const handleSubmit = async (values: SysNotice) => {
     const isEdit = !!currentRow?.noticeId;
@@ -146,6 +152,17 @@ const NoticeList: React.FC = () => {
                 <DeleteOutlined /> 删除
               </a>
             </Popconfirm>
+          </Auth>
+          <Auth perm="system:notice:list">
+            <a
+              key="read"
+              onClick={() => {
+                setReadUsersNoticeId(record.noticeId);
+                setReadUsersVisible(true);
+              }}
+            >
+              <TeamOutlined /> 已读用户
+            </a>
           </Auth>
         </Space>
       ),
@@ -267,6 +284,48 @@ const NoticeList: React.FC = () => {
           <div style={{ textAlign: 'center', padding: 48, color: '#999' }}>暂无数据</div>
         )}
       </Drawer>
+
+      {/* 已读用户弹窗 */}
+      <Modal
+        title={`「${detailRow?.noticeTitle || ''}」已读用户`}
+        open={readUsersVisible}
+        onCancel={() => setReadUsersVisible(false)}
+        width={700}
+        footer={null}
+        destroyOnHidden
+      >
+        <ProTable<SysNoticeReadUser>
+          actionRef={readUsersActionRef}
+          rowKey="userId"
+          search={{ labelWidth: 'auto', defaultCollapsed: false }}
+          options={false}
+          request={async (params) => {
+            if (!readUsersNoticeId) return { data: [], total: 0, success: false };
+            try {
+              const res = await listReadUsers({
+                noticeId: readUsersNoticeId,
+                pageNum: params.current,
+                pageSize: params.pageSize,
+                searchValue: params.userName || params.loginName,
+              });
+              return { data: res.rows || [], total: res.total || 0, success: res.code === 0 };
+            } catch {
+              return { data: [], total: 0, success: false };
+            }
+          }}
+          columns={[
+            { title: '登录名称', dataIndex: 'loginName', width: 130 },
+            { title: '用户姓名', dataIndex: 'userName', width: 130 },
+            { title: '部门', dataIndex: 'deptName', width: 130, search: false },
+            { title: '手机号码', dataIndex: 'phonenumber', width: 130, search: false },
+            {
+              title: '阅读时间', dataIndex: 'readTime', width: 160, search: false,
+              render: (_, r) => r.readTime || '-',
+            },
+          ]}
+          pagination={{ defaultPageSize: 10 }}
+        />
+      </Modal>
     </PageContainer>
   );
 };
