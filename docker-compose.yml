@@ -26,6 +26,8 @@ services:
     command:
       - --character-set-server=utf8mb4
       - --collation-server=utf8mb4_general_ci
+      - --character-set-client-handshake=FALSE
+      - --init-connect=SET NAMES utf8mb4
     volumes:
       - mysql-data:/var/lib/mysql
       # 首次初始化数据库时自动导入（仅数据卷为空时执行）
@@ -51,7 +53,7 @@ services:
     restart: unless-stopped
     environment:
       # 覆盖 application-druid.yml 中的数据源，指向 compose 内的 mysql 服务
-      SPRING_DATASOURCE_DRUID_MASTER_URL: "jdbc:mysql://mysql:3306/ry?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=GMT%2B8"
+      SPRING_DATASOURCE_DRUID_MASTER_URL: "jdbc:mysql://mysql:3306/ry?useUnicode=true&characterEncoding=UTF-8&zeroDateTimeBehavior=convertToNull&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=GMT%2B8"
       SPRING_DATASOURCE_DRUID_MASTER_USERNAME: "ruoyi"
       SPRING_DATASOURCE_DRUID_MASTER_PASSWORD: "123456"
       # 上传文件目录（Linux 容器内路径，挂载命名卷持久化）
