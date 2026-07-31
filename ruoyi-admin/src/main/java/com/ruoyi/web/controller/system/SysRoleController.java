@@ -4,10 +4,8 @@ import java.util.List;
 import org.apache.shiro.authz.annotation.RequiresPermissions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.ModelMap;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
@@ -51,12 +49,6 @@ public class SysRoleController extends BaseController
     @Autowired
     private ISysMenuService menuService;
 
-    @RequiresPermissions("system:role:view")
-    @GetMapping()
-    public String role()
-    {
-        return prefix + "/role";
-    }
 
     @RequiresPermissions("system:role:list")
     @PostMapping("/list")
@@ -79,15 +71,6 @@ public class SysRoleController extends BaseController
         return util.exportExcel(list, "角色数据");
     }
 
-    /**
-     * 新增角色
-     */
-    @RequiresPermissions("system:role:add")
-    @GetMapping("/add")
-    public String add()
-    {
-        return prefix + "/add";
-    }
 
     /**
      * 新增保存角色
@@ -112,17 +95,6 @@ public class SysRoleController extends BaseController
 
     }
 
-    /**
-     * 修改角色
-     */
-    @RequiresPermissions("system:role:edit")
-    @GetMapping("/edit/{roleId}")
-    public String edit(@PathVariable("roleId") Long roleId, ModelMap mmap)
-    {
-        roleService.checkRoleDataScope(roleId);
-        mmap.put("role", roleService.selectRoleById(roleId));
-        return prefix + "/edit";
-    }
 
     /**
      * 修改保存角色
@@ -148,16 +120,6 @@ public class SysRoleController extends BaseController
         return toAjax(roleService.updateRole(role));
     }
 
-    /**
-     * 角色分配数据权限
-     */
-    @GetMapping("/authDataScope/{roleId}")
-    public String authDataScope(@PathVariable("roleId") Long roleId, ModelMap mmap)
-    {
-        roleService.checkRoleDataScope(roleId);
-        mmap.put("role", roleService.selectRoleById(roleId));
-        return prefix + "/dataScope";
-    }
 
     /**
      * 保存角色分配数据权限
@@ -208,14 +170,6 @@ public class SysRoleController extends BaseController
         return roleService.checkRoleKeyUnique(role);
     }
 
-    /**
-     * 选择菜单树
-     */
-    @GetMapping("/selectMenuTree")
-    public String selectMenuTree()
-    {
-        return prefix + "/tree";
-    }
 
     /**
      * 角色状态修改
@@ -231,17 +185,6 @@ public class SysRoleController extends BaseController
         return toAjax(roleService.changeStatus(role));
     }
 
-    /**
-     * 分配用户
-     */
-    @RequiresPermissions("system:role:edit")
-    @GetMapping("/authUser/{roleId}")
-    public String authUser(@PathVariable("roleId") Long roleId, ModelMap mmap)
-    {
-        roleService.checkRoleDataScope(roleId);
-        mmap.put("role", roleService.selectRoleById(roleId));
-        return prefix + "/authUser";
-    }
 
     /**
      * 查询已分配用户角色列表
@@ -280,16 +223,6 @@ public class SysRoleController extends BaseController
         return toAjax(roleService.deleteAuthUsers(roleId, userIds));
     }
 
-    /**
-     * 选择用户
-     */
-    @RequiresPermissions("system:role:list")
-    @GetMapping("/authUser/selectUser/{roleId}")
-    public String selectUser(@PathVariable("roleId") Long roleId, ModelMap mmap)
-    {
-        mmap.put("role", roleService.selectRoleById(roleId));
-        return prefix + "/selectUser";
-    }
 
     /**
      * 查询未分配用户角色列表
@@ -329,26 +262,4 @@ public class SysRoleController extends BaseController
         return ztrees;
     }
 
-    /**
-     * 查看角色详情
-     */
-    @RequiresPermissions("system:role:list")
-    @GetMapping("/view/{roleId}")
-    public String view(@PathVariable("roleId") Long roleId, ModelMap mmap)
-    {
-        roleService.checkRoleDataScope(roleId);
-        SysRole role = roleService.selectRoleById(roleId);
-        mmap.put("role", role);
-        // 菜单权限
-        mmap.put("menuTree", menuService.roleMenuTreeData(role, getUserId()));
-        // 数据权限部门：仅自定义数据权限时传已勾选部门节点
-        if (Constants.Dept.DATA_SCOPE_CUSTOM.equals(role.getDataScope()))
-        {
-            List<Ztree> deptTree = deptService.roleDeptTreeData(role);
-            mmap.put("deptTree", deptTree);
-        }
-        // 关联用户数量
-        mmap.put("userCount", roleService.countUserRoleByRoleId(roleId));
-        return prefix + "/view";
-    }
 }

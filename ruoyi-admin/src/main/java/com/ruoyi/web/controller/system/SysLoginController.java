@@ -2,6 +2,7 @@ package com.ruoyi.web.controller.system;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
 import org.apache.shiro.SecurityUtils;
 import org.apache.shiro.authc.AuthenticationException;
 import org.apache.shiro.authc.UsernamePasswordToken;
@@ -38,18 +39,18 @@ public class SysLoginController extends BaseController
     private ConfigService configService;
 
     @GetMapping("/login")
-    public String login(HttpServletRequest request, HttpServletResponse response, ModelMap mmap)
+    public String login(HttpServletRequest request, HttpServletResponse response, ModelMap mmap) throws IOException
     {
         // 如果是Ajax请求，返回Json字符串。
         if (ServletUtils.isAjaxRequest(request))
         {
             return ServletUtils.renderString(response, "{\"code\":\"1\",\"msg\":\"未登录或登录超时。请重新登录\"}");
         }
-        // 是否开启记住我
-        mmap.put("isRemembered", rememberMe);
         // 是否开启用户注册
         mmap.put("isAllowRegister", Convert.toBool(configService.getKey("sys.account.registerUser"), false));
-        return "login";
+        // 遗留 Thymeleaf 登录页已移除，重定向到前端 SPA
+        response.sendRedirect("/");
+        return null;
     }
 
     @PostMapping("/login")
@@ -75,8 +76,8 @@ public class SysLoginController extends BaseController
     }
 
     @GetMapping("/unauth")
-    public String unauth()
+    public void unauth(HttpServletResponse response) throws IOException
     {
-        return "error/unauth";
+        response.sendRedirect("/");
     }
 }

@@ -3,7 +3,6 @@ package com.ruoyi.web.controller.monitor;
 import org.apache.shiro.authz.annotation.RequiresPermissions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.ModelMap;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -26,40 +25,9 @@ public class CacheController extends BaseController
     @Autowired
     private CacheService cacheService;
 
-    @RequiresPermissions("monitor:cache:view")
-    @GetMapping()
-    public String cache(ModelMap mmap)
-    {
-        mmap.put("cacheNames", cacheService.getCacheNames());
-        return prefix + "/cache";
-    }
 
-    @RequiresPermissions("monitor:cache:view")
-    @PostMapping("/getNames")
-    public String getCacheNames(ModelMap mmap)
-    {
-        mmap.put("cacheNames", cacheService.getCacheNames());
-        return prefix + "/cache::fragment-cache-names";
-    }
 
-    @RequiresPermissions("monitor:cache:view")
-    @PostMapping("/getKeys")
-    public String getCacheKeys(String cacheName, ModelMap mmap)
-    {
-        mmap.put("cacheName", cacheName);
-        mmap.put("cacheKeys", cacheService.getCacheKeys(cacheName));
-        return prefix + "/cache::fragment-cache-kyes";
-    }
 
-    @RequiresPermissions("monitor:cache:view")
-    @PostMapping("/getValue")
-    public String getCacheValue(String cacheName, String cacheKey, ModelMap mmap)
-    {
-        mmap.put("cacheName", cacheName);
-        mmap.put("cacheKey", cacheKey);
-        mmap.put("cacheValue", cacheService.getCacheValue(cacheName, cacheKey));
-        return prefix + "/cache::fragment-cache-value";
-    }
 
     @RequiresPermissions("monitor:cache:view")
     @PostMapping("/clearCacheName")

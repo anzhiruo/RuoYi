@@ -4,7 +4,6 @@ import java.util.List;
 import org.apache.shiro.authz.annotation.RequiresPermissions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.ModelMap;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -36,12 +35,6 @@ public class SysDeptController extends BaseController
     @Autowired
     private ISysDeptService deptService;
 
-    @RequiresPermissions("system:dept:view")
-    @GetMapping()
-    public String dept()
-    {
-        return prefix + "/dept";
-    }
 
     @RequiresPermissions("system:dept:list")
     @PostMapping("/list")
@@ -52,20 +45,6 @@ public class SysDeptController extends BaseController
         return deptList;
     }
 
-    /**
-     * 新增部门
-     */
-    @RequiresPermissions("system:dept:add")
-    @GetMapping("/add/{parentId}")
-    public String add(@PathVariable("parentId") Long parentId, ModelMap mmap)
-    {
-        if (!getSysUser().isAdmin())
-        {
-            parentId = getSysUser().getDeptId();
-        }
-        mmap.put("dept", deptService.selectDeptById(parentId));
-        return prefix + "/add";
-    }
 
     /**
      * 新增保存部门
@@ -84,22 +63,6 @@ public class SysDeptController extends BaseController
         return toAjax(deptService.insertDept(dept));
     }
 
-    /**
-     * 修改部门
-     */
-    @RequiresPermissions("system:dept:edit")
-    @GetMapping("/edit/{deptId}")
-    public String edit(@PathVariable("deptId") Long deptId, ModelMap mmap)
-    {
-        deptService.checkDeptDataScope(deptId);
-        SysDept dept = deptService.selectDeptById(deptId);
-        if (StringUtils.isNotNull(dept) && 100L == deptId)
-        {
-            dept.setParentName("无");
-        }
-        mmap.put("dept", dept);
-        return prefix + "/edit";
-    }
 
     /**
      * 修改保存部门
@@ -172,20 +135,6 @@ public class SysDeptController extends BaseController
         return deptService.checkDeptNameUnique(dept);
     }
 
-    /**
-     * 选择部门树
-     * 
-     * @param deptId 部门ID
-     * @param excludeId 排除ID
-     */
-    @RequiresPermissions("system:dept:list")
-    @GetMapping(value = { "/selectDeptTree/{deptId}", "/selectDeptTree/{deptId}/{excludeId}" })
-    public String selectDeptTree(@PathVariable("deptId") Long deptId, @PathVariable(value = "excludeId", required = false) Long excludeId, ModelMap mmap)
-    {
-        mmap.put("dept", deptService.selectDeptById(deptId));
-        mmap.put("excludeId", excludeId);
-        return prefix + "/tree";
-    }
 
     /**
      * 加载部门列表树（排除下级）

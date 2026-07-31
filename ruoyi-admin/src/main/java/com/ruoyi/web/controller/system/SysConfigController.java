@@ -4,10 +4,8 @@ import java.util.List;
 import org.apache.shiro.authz.annotation.RequiresPermissions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.ModelMap;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
@@ -34,12 +32,6 @@ public class SysConfigController extends BaseController
     @Autowired
     private ISysConfigService configService;
 
-    @RequiresPermissions("system:config:view")
-    @GetMapping()
-    public String config()
-    {
-        return prefix + "/config";
-    }
 
     /**
      * 查询参数配置列表
@@ -65,15 +57,6 @@ public class SysConfigController extends BaseController
         return util.exportExcel(list, "参数数据");
     }
 
-    /**
-     * 新增参数配置
-     */
-    @RequiresPermissions("system:config:add")
-    @GetMapping("/add")
-    public String add()
-    {
-        return prefix + "/add";
-    }
 
     /**
      * 新增保存参数配置
@@ -92,16 +75,6 @@ public class SysConfigController extends BaseController
         return toAjax(configService.insertConfig(config));
     }
 
-    /**
-     * 修改参数配置
-     */
-    @RequiresPermissions("system:config:edit")
-    @GetMapping("/edit/{configId}")
-    public String edit(@PathVariable("configId") Long configId, ModelMap mmap)
-    {
-        mmap.put("config", configService.selectConfigById(configId));
-        return prefix + "/edit";
-    }
 
     /**
      * 修改保存参数配置

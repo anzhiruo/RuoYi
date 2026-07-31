@@ -4,10 +4,7 @@ import java.util.List;
 import org.apache.shiro.authz.annotation.RequiresPermissions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.ModelMap;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
@@ -34,12 +31,6 @@ public class SysPostController extends BaseController
     @Autowired
     private ISysPostService postService;
 
-    @RequiresPermissions("system:post:view")
-    @GetMapping()
-    public String operlog()
-    {
-        return prefix + "/post";
-    }
 
     @RequiresPermissions("system:post:list")
     @PostMapping("/list")
@@ -71,15 +62,6 @@ public class SysPostController extends BaseController
         return toAjax(postService.deletePostByIds(ids));
     }
 
-    /**
-     * 新增岗位
-     */
-    @RequiresPermissions("system:post:add")
-    @GetMapping("/add")
-    public String add()
-    {
-        return prefix + "/add";
-    }
 
     /**
      * 新增保存岗位
@@ -102,16 +84,6 @@ public class SysPostController extends BaseController
         return toAjax(postService.insertPost(post));
     }
 
-    /**
-     * 修改岗位
-     */
-    @RequiresPermissions("system:post:edit")
-    @GetMapping("/edit/{postId}")
-    public String edit(@PathVariable("postId") Long postId, ModelMap mmap)
-    {
-        mmap.put("post", postService.selectPostById(postId));
-        return prefix + "/edit";
-    }
 
     /**
      * 修改保存岗位

@@ -39,12 +39,6 @@ public class SysUserOnlineController extends BaseController
     @Autowired
     private OnlineSessionDAO onlineSessionDAO;
 
-    @RequiresPermissions("monitor:online:view")
-    @GetMapping()
-    public String online()
-    {
-        return prefix + "/online";
-    }
 
     @RequiresPermissions("monitor:online:list")
     @PostMapping("/list")

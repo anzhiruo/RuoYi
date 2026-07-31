@@ -4,10 +4,8 @@ import java.util.List;
 import org.apache.shiro.authz.annotation.RequiresPermissions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.ModelMap;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
@@ -35,12 +33,6 @@ public class SysDictTypeController extends BaseController
     @Autowired
     private ISysDictTypeService dictTypeService;
 
-    @RequiresPermissions("system:dict:view")
-    @GetMapping()
-    public String dictType()
-    {
-        return prefix + "/type";
-    }
 
     @PostMapping("/list")
     @RequiresPermissions("system:dict:list")
@@ -64,15 +56,6 @@ public class SysDictTypeController extends BaseController
         return util.exportExcel(list, "字典类型");
     }
 
-    /**
-     * 新增字典类型
-     */
-    @RequiresPermissions("system:dict:add")
-    @GetMapping("/add")
-    public String add()
-    {
-        return prefix + "/add";
-    }
 
     /**
      * 新增保存字典类型
@@ -91,16 +74,6 @@ public class SysDictTypeController extends BaseController
         return toAjax(dictTypeService.insertDictType(dict));
     }
 
-    /**
-     * 修改字典类型
-     */
-    @RequiresPermissions("system:dict:edit")
-    @GetMapping("/edit/{dictId}")
-    public String edit(@PathVariable("dictId") Long dictId, ModelMap mmap)
-    {
-        mmap.put("dict", dictTypeService.selectDictTypeById(dictId));
-        return prefix + "/edit";
-    }
 
     /**
      * 修改保存字典类型
@@ -142,17 +115,6 @@ public class SysDictTypeController extends BaseController
         return success();
     }
 
-    /**
-     * 查询字典详细
-     */
-    @RequiresPermissions("system:dict:list")
-    @GetMapping("/detail/{dictId}")
-    public String detail(@PathVariable("dictId") Long dictId, ModelMap mmap)
-    {
-        mmap.put("dict", dictTypeService.selectDictTypeById(dictId));
-        mmap.put("dictList", dictTypeService.selectDictTypeAll());
-        return "system/dict/data/data";
-    }
 
     /**
      * 校验字典类型
@@ -164,16 +126,6 @@ public class SysDictTypeController extends BaseController
         return dictTypeService.checkDictTypeUnique(dictType);
     }
 
-    /**
-     * 选择字典树
-     */
-    @GetMapping("/selectDictTree/{columnId}/{dictType}")
-    public String selectDictTree(@PathVariable("columnId") Long columnId, @PathVariable("dictType") String dictType, ModelMap mmap)
-    {
-        mmap.put("columnId", columnId);
-        mmap.put("dict", dictTypeService.selectDictTypeByType(dictType));
-        return prefix + "/tree";
-    }
 
     /**
      * 加载字典列表树
