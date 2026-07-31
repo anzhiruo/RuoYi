@@ -9,8 +9,10 @@ import {
   ProFormTreeSelect,
   ProTable,
 } from '@ant-design/pro-components';
-import { App, Button, Popconfirm, Space, Tag } from 'antd';
+import { App, Button, Form, Popconfirm, Space, Tag } from 'antd';
 import React, { useRef, useState } from 'react';
+import { Auth } from '@/components';
+import IconSelector from '@/components/IconSelector';
 import {
   addMenu,
   listMenu,
@@ -28,18 +30,22 @@ const MENU_TYPE_MAP: Record<string, { text: string; color: string }> = {
 /** 平铺列表 → 树（按 parentId 关联，root parentId=0） */
 function buildTree<T extends { menuId?: number; parentId?: number }>(
   list: T[],
-  rootId = 0,
 ): T[] {
   const map = new Map<number, T & { children?: T[] }>();
-  list.forEach((item) => map.set(item.menuId!, { ...item, children: [] }));
+  list.forEach((item) => {
+    if (item.menuId == null) return;
+    map.set(item.menuId, { ...item, children: [] });
+  });
   const tree: T[] = [];
   list.forEach((item) => {
     const parentId = item.parentId || 0;
     const parent = map.get(parentId);
+    const node = item.menuId != null ? map.get(item.menuId) : undefined;
+    if (!node) return;
     if (parent) {
-      (parent.children as T[]).push(map.get(item.menuId!)!);
+      (parent.children as T[]).push(node);
     } else {
-      tree.push(map.get(item.menuId!)!);
+      tree.push(node);
     }
   });
   return tree;
@@ -51,7 +57,7 @@ function toTreeSelectData(
 ): { title: string; value: number; children?: any[] }[] {
   return list.map((m) => ({
     title: m.menuName || '',
-    value: m.menuId!,
+    value: m.menuId ?? 0,
     children: m.children?.length ? toTreeSelectData(m.children) : undefined,
   }));
 }
@@ -147,24 +153,28 @@ const MenuList: React.FC = () => {
       valueType: 'option',
       render: (_, record) => (
         <Space>
-          <a
-            key="edit"
-            onClick={() => {
-              setCurrentRow(record);
-              setModalVisible(true);
-            }}
-          >
-            <EditOutlined /> 修改
-          </a>
-          <Popconfirm
-            key="del"
-            title="确认删除该菜单？"
-            onConfirm={() => handleRemove(record.menuId!)}
-          >
-            <a style={{ color: '#ff4d4f' }}>
-              <DeleteOutlined /> 删除
+          <Auth perm="system:menu:edit">
+            <a
+              key="edit"
+              onClick={() => {
+                setCurrentRow(record);
+                setModalVisible(true);
+              }}
+            >
+              <EditOutlined /> 修改
             </a>
-          </Popconfirm>
+          </Auth>
+          <Auth perm="system:menu:remove">
+            <Popconfirm
+              key="del"
+              title="确认删除该菜单？"
+              onConfirm={() => handleRemove(record.menuId ?? 0)}
+            >
+              <a style={{ color: '#ff4d4f' }}>
+                <DeleteOutlined /> 删除
+              </a>
+            </Popconfirm>
+          </Auth>
         </Space>
       ),
     },
@@ -180,17 +190,18 @@ const MenuList: React.FC = () => {
         pagination={false}
         expandable={{ defaultExpandAllRows: false }}
         toolBarRender={() => [
-          <Button
-            key="add"
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={() => {
-              setCurrentRow(undefined);
-              setModalVisible(true);
-            }}
-          >
-            新增
-          </Button>,
+          <Auth key="add" perm="system:menu:add">
+            <Button
+              type="primary"
+              icon={<PlusOutlined />}
+              onClick={() => {
+                setCurrentRow(undefined);
+                setModalVisible(true);
+              }}
+            >
+              新增
+            </Button>
+          </Auth>,
         ]}
         request={async () => {
           const tree = await fetchMenuTree();
@@ -259,11 +270,13 @@ const MenuList: React.FC = () => {
           label="权限标识"
           placeholder="如 system:user:list"
         />
-        <ProFormText
+        <Form.Item
           name="icon"
           label="菜单图标"
-          placeholder="如 user、setting"
-        />
+          getValueFromEvent={(val: string) => val}
+        >
+          <IconSelector />
+        </Form.Item>
         <ProFormSelect
           name="status"
           label="状态"

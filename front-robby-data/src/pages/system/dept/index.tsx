@@ -1,4 +1,4 @@
-import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
+import { DeleteOutlined, EditOutlined, ExportOutlined, PlusOutlined } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import {
   ModalForm,
@@ -11,8 +11,10 @@ import {
 } from '@ant-design/pro-components';
 import { App, Button, Popconfirm, Space, Switch } from 'antd';
 import React, { useRef, useState } from 'react';
+import { Auth } from '@/components';
 import {
   addDept,
+  exportDept,
   listDept,
   removeDept,
   type SysDept,
@@ -20,17 +22,22 @@ import {
 } from '@/services/robbydata/system/dept';
 
 /** 平铺列表 → 树（按 parentId 关联，root parentId=0） */
-function buildDeptTree(list: SysDept[], rootId = 0): SysDept[] {
+function buildDeptTree(list: SysDept[]): SysDept[] {
   const map = new Map<number, SysDept & { children?: SysDept[] }>();
-  list.forEach((item) => map.set(item.deptId!, { ...item, children: [] }));
+  list.forEach((item) => {
+    if (item.deptId == null) return;
+    map.set(item.deptId, { ...item, children: [] });
+  });
   const tree: SysDept[] = [];
   list.forEach((item) => {
     const parentId = item.parentId || 0;
     const parent = map.get(parentId);
+    const node = item.deptId != null ? map.get(item.deptId) : undefined;
+    if (!node) return;
     if (parent) {
-      (parent.children as SysDept[]).push(map.get(item.deptId!)!);
+      (parent.children as SysDept[]).push(node);
     } else {
-      tree.push(map.get(item.deptId!)!);
+      tree.push(node);
     }
   });
   return tree;
@@ -41,7 +48,7 @@ function toTreeSelectData(
 ): { title: string; value: number; children?: any[] }[] {
   return list.map((d) => ({
     title: d.deptName || '',
-    value: d.deptId!,
+    value: d.deptId ?? 0,
     children: d.children?.length ? toTreeSelectData(d.children) : undefined,
   }));
 }
@@ -118,24 +125,28 @@ const DeptList: React.FC = () => {
       valueType: 'option',
       render: (_, record) => (
         <Space>
-          <a
-            key="edit"
-            onClick={() => {
-              setCurrentRow(record);
-              setModalVisible(true);
-            }}
-          >
-            <EditOutlined /> 修改
-          </a>
-          <Popconfirm
-            key="del"
-            title="确认删除该部门？"
-            onConfirm={() => handleRemove(record.deptId!)}
-          >
-            <a style={{ color: '#ff4d4f' }}>
-              <DeleteOutlined /> 删除
+          <Auth perm="system:dept:edit">
+            <a
+              key="edit"
+              onClick={() => {
+                setCurrentRow(record);
+                setModalVisible(true);
+              }}
+            >
+              <EditOutlined /> 修改
             </a>
-          </Popconfirm>
+          </Auth>
+          <Auth perm="system:dept:remove">
+            <Popconfirm
+              key="del"
+              title="确认删除该部门？"
+              onConfirm={() => handleRemove(record.deptId ?? 0)}
+            >
+              <a style={{ color: '#ff4d4f' }}>
+                <DeleteOutlined /> 删除
+              </a>
+            </Popconfirm>
+          </Auth>
         </Space>
       ),
     },
@@ -151,17 +162,27 @@ const DeptList: React.FC = () => {
         pagination={false}
         expandable={{ defaultExpandAllRows: false }}
         toolBarRender={() => [
-          <Button
-            key="add"
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={() => {
-              setCurrentRow(undefined);
-              setModalVisible(true);
-            }}
-          >
-            新增
-          </Button>,
+          <Auth key="add" perm="system:dept:add">
+            <Button
+              type="primary"
+              icon={<PlusOutlined />}
+              onClick={() => {
+                setCurrentRow(undefined);
+                setModalVisible(true);
+              }}
+            >
+              新增
+            </Button>
+          </Auth>,
+          <Auth key="export" perm="system:dept:export">
+            <Button icon={<ExportOutlined />} onClick={async () => {
+              try {
+                const res = await exportDept({});
+                if (res.code === 0) message.success('导出成功');
+                else message.error(res.msg || '导出失败');
+              } catch { message.error('导出失败'); }
+            }}>导出</Button>
+          </Auth>,
         ]}
         request={async (params) => {
           try {
