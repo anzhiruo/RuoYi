@@ -9,7 +9,8 @@ import {
 import { history, useModel } from '@umijs/max';
 import type { DescriptionsProps, TabsProps, UploadProps } from 'antd';
 import { App, Avatar, Card, Col, Descriptions, Row, Tabs, Upload } from 'antd';
-import React, { startTransition, useRef } from 'react';
+import React, { startTransition, useRef, useState } from 'react';
+import AvatarCropModal from './components/AvatarCropModal';
 import { logout } from '@/services/robbydata/login';
 import {
   type ProfileUser,
@@ -41,6 +42,8 @@ const ProfilePage: React.FC = () => {
   const { message } = App.useApp();
   const currentUser = initialState?.currentUser as ProfileUser | undefined;
   const pwdFormRef = useRef<ProFormInstance | undefined>(undefined);
+  // 头像裁剪
+  const [cropSrc, setCropSrc] = useState<string | null>(null);
 
   /** 更新顶部 currentUser（保持已有字段，覆盖传入字段） */
   const syncCurrentUser = (patch: Partial<ProfileUser>) => {
@@ -54,19 +57,36 @@ const ProfilePage: React.FC = () => {
     });
   };
 
-  /** 头像上传（自定义请求，绕过 Upload 默认 action） */
-  const handleAvatarUpload: UploadProps['customRequest'] = async (options) => {
-    const { file, onSuccess, onError } = options;
+  /** 头像上传（裁剪后提交） */
+  const handleCropComplete = async (croppedBlob: Blob) => {
+    setCropSrc(null);
     try {
-      const res = await uploadAvatar(file as File);
+      const file = new File([croppedBlob], 'avatar.jpg', { type: 'image/jpeg' });
+      const res = await uploadAvatar(file);
       if (res.code === 0 && res.data?.imgUrl) {
         syncCurrentUser({ avatar: res.data.imgUrl });
         message.success('头像更新成功');
-        onSuccess?.({}, new XMLHttpRequest());
         return;
       }
       message.error(res.msg || '头像上传失败');
-      onError?.(new Error(res.msg || '头像上传失败'));
+    } catch {
+      message.error('头像上传失败');
+    }
+  };
+
+  /** 头像上传（自定义请求，先裁剪再上传） */
+  const handleAvatarUpload: UploadProps['customRequest'] = async (options) => {
+    const { file, onError } = options;
+    try {
+      const reader = new FileReader();
+      reader.onload = () => {
+        setCropSrc(reader.result as string);
+      };
+      reader.onerror = () => {
+        message.error('读取图片失败');
+        onError?.(new Error('读取图片失败'));
+      };
+      reader.readAsDataURL(file as File);
     } catch (err) {
       message.error('头像上传失败');
       onError?.(err as Error);
@@ -358,6 +378,15 @@ const ProfilePage: React.FC = () => {
           </Card>
         </Col>
       </Row>
+
+      {/* 头像裁剪弹窗 */}
+      {cropSrc && (
+        <AvatarCropModal
+          imageSrc={cropSrc}
+          onCropComplete={handleCropComplete}
+          onCancel={() => setCropSrc(null)}
+        />
+      )}
     </PageContainer>
   );
 };
