@@ -23,6 +23,8 @@ const ROUTE_PERMISSION_MAP: Record<string, string> = {
   '/monitor/operlog': 'monitor:operlog:list',
   '/monitor/server': 'monitor:server:view',
   '/monitor/cache': 'monitor:cache:view',
+  '/monitor/job': 'monitor:job:list',
+  '/monitor/jobLog': 'monitor:job:list',
 };
 
 /**

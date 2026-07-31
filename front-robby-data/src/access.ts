@@ -51,5 +51,7 @@ export default function access(
     canOperlogList: hasPerm('monitor:operlog:list'),
     canServerMonitor: hasPerm('monitor:server:view'),
     canCacheMonitor: hasPerm('monitor:cache:view'),
+    canJobList: hasPerm('monitor:job:list'),
+    canJobLogList: hasPerm('monitor:job:list'),
   };
 }

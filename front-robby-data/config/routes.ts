@@ -169,6 +169,21 @@ export default [
         access: 'canCacheMonitor',
         component: './monitor/cache',
       },
+      {
+        path: '/monitor/job',
+        name: '定时任务',
+        icon: 'clockCircle',
+        access: 'canJobList',
+        component: './monitor/job',
+      },
+      {
+        path: '/monitor/jobLog',
+        name: '调度日志',
+        icon: 'fileSearch',
+        access: 'canJobLogList',
+        component: './monitor/jobLog',
+        hideInMenu: true,
+      },
     ],
   },
   {
@@ -179,6 +194,12 @@ export default [
     path: '/exception/403',
     name: '403',
     component: './exception/403',
+    hideInMenu: true,
+  },
+  {
+    path: '/exception/500',
+    name: '500',
+    component: './exception/500',
     hideInMenu: true,
   },
   {
