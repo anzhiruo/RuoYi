@@ -302,32 +302,52 @@ const FA_ICON_PAIRS: ReadonlyArray<readonly [string, keyof typeof ICON_COMPONENT
   ['usergroup-add', 'usergroup-add'],
   ['wallet', 'wallet'],
   ['wechat', 'wechat'], ['weixin', 'wechat'],
-  ['th', 'appstore'],
+  ['th', 'appstore'], ['th-list', 'menu'], ['th-large', 'appstore'],
   ['cube', 'build'], ['steam', 'build'],
   ['circle-o', 'check-circle'],
   ['percent', 'pie-chart'],
+  // RuoYi 默认 SQL 里其余图标
+  ['address-book', 'idcard'], ['address-card', 'idcard'],
+  ['bookmark', 'book'],
+  ['bullhorn', 'notification'],
+  ['indent', 'partition'], ['outdent', 'partition'],
+  ['pencil-square', 'edit'],
+  ['tasks', 'profile'],
+  ['wpforms', 'profile'],
+  ['file-image', 'picture'],
+  ['location-arrow', 'environment'],
+  ['id-card', 'idcard'],
+  ['drivers-license', 'idcard'], ['drivers-license-o', 'idcard'],
+  ['vcard', 'idcard'], ['vcard-o', 'idcard'],
+  ['male', 'user'], ['female', 'user'],
+  ['shield-alt', 'safety'],
+  ['gg', 'global'],
 ];
 
 const FA_ICON_MAP: Record<string, keyof typeof ICON_COMPONENTS> = Object.fromEntries(FA_ICON_PAIRS);
 
 /**
  * 把数据库里存的图标字符串渲染成图标。
- * 支持两种格式：
- *   1) FontAwesome 类名，如 "fa fa-gear"、"fa fa-video-camera"、"fa fa-bars"
- *   2) Ant Design Icons key，如 "setting"、"menu"
+ * 支持的格式：
+ *   1) FontAwesome 类名，如 "fa fa-gear"、"fa fa-user-o"、"fa fa-th-list"
+ *   2) FontAwesome 简写，如 "fa:gear"
+ *   3) Ant Design Icons key，如 "setting"、"menu"
+ * 自动处理 FA4 outline 变种（"-o" 后缀）。
  * 找不到时返回原字符串（兜底，避免静默失败）。
  */
 export function renderIcon(value?: string | null): React.ReactNode {
   if (!value) return null;
-  let key: string | undefined;
+  let raw: string;
   if (value.startsWith('fa fa-')) {
-    key = FA_ICON_MAP[value.slice(6)];
+    raw = value.slice(6);
   } else if (value.startsWith('fa:')) {
-    key = FA_ICON_MAP[value.slice(3)];
+    raw = value.slice(3);
   } else {
-    key = FA_ICON_MAP[value] || value;
+    raw = value;
   }
-  if (!key) return value;
+  // 先按原 key 查；查不到则尝试去掉 FA4 的 "-o" 后缀（outline 变种，如 user-o → user）
+  const key =
+    FA_ICON_MAP[raw] || (raw.endsWith('-o') ? FA_ICON_MAP[raw.slice(0, -2)] : undefined) || raw;
   const Comp = ICON_COMPONENTS[key as keyof typeof ICON_COMPONENTS];
   return Comp ? React.createElement(Comp, { style: { fontSize: 16 } }) : value;
 }
