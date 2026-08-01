@@ -3,6 +3,8 @@ package com.ruoyi.framework.shiro.web.filter.online;
 import java.io.IOException;
 import jakarta.servlet.ServletRequest;
 import jakarta.servlet.ServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import org.apache.shiro.session.Session;
 import org.apache.shiro.subject.Subject;
 import org.apache.shiro.web.filter.AccessControlFilter;
@@ -13,6 +15,7 @@ import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.session.OnlineSession;
 import com.ruoyi.common.enums.OnlineStatus;
 import com.ruoyi.common.utils.ShiroUtils;
+import com.ruoyi.common.utils.ServletUtils;
 import com.ruoyi.framework.shiro.session.OnlineSessionDAO;
 
 /**
@@ -90,6 +93,15 @@ public class OnlineSessionFilter extends AccessControlFilter
     @Override
     protected void redirectToLogin(ServletRequest request, ServletResponse response) throws IOException
     {
+        HttpServletRequest httpServletRequest = (HttpServletRequest) request;
+        // 如果是Ajax请求，返回401 Json字符串，交由前端错误处理器跳转登录页
+        if (ServletUtils.isAjaxRequest(httpServletRequest))
+        {
+            HttpServletResponse httpServletResponse = (HttpServletResponse) response;
+            httpServletResponse.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            ServletUtils.renderString(httpServletResponse, "{\"code\":\"401\",\"msg\":\"未登录或登录超时，请重新登录\"}");
+            return;
+        }
         WebUtils.issueRedirect(request, response, loginUrl);
     }
 

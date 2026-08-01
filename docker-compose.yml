@@ -61,9 +61,13 @@ services:
       SPRING_DATASOURCE_DRUID_MASTER_PASSWORD: "123456"
       # 上传文件目录（Linux 容器内路径，挂载命名卷持久化）
       RUOYI_PROFILE: "/home/ruoyi/uploadPath"
+      # 补充 i18n 消息源：先查 classpath (static/i18n/messages)，再查宿主机复制进去的文件
+      SPRING_MESSAGES_BASENAME: "static/i18n/messages,file:/app/i18n/messages"
       TZ: Asia/Shanghai
     volumes:
       - ruoyi-upload:/home/ruoyi/uploadPath
+      # 开发阶段挂载 i18n 资源（配合 SPRING_MESSAGES_BASENAME file: 前缀加载），无需重建镜像
+      - ./ruoyi-admin/src/main/resources/static/i18n:/app/i18n:ro
     depends_on:
       mysql:
         condition: service_healthy

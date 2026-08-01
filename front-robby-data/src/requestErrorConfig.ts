@@ -3,24 +3,12 @@ import type { RequestConfig } from '@umijs/max';
 import { getIntl, history } from '@umijs/max';
 import { message } from 'antd';
 
-/**
- * RobbyData 后端统一响应结构
- * - AjaxResult:  { code: 0|500|301, msg, data? }
- * - TableDataInfo: { code: 0, msg, rows, total }
- * - 未登录(Ajax): { code: "1", msg: "未登录或登录超时..." }  注意 code 是字符串 "1"
- */
-interface RobbyDataResponse {
-  code?: number | string;
-  msg?: string;
-  data?: unknown;
-  rows?: unknown[];
-  total?: number;
-}
-
-// 未登录时的跳转锁，避免并发请求重复跳转
-let isRedirecting = false;
+// 前端登录页路径。
 const loginPath = '/user/login';
+// 防止多个请求同时失效时重复跳转。
+let isRedirecting = false;
 
+// 跳转到登录页并保留当前页面地址。
 function redirectToLogin() {
   if (isRedirecting) return;
   isRedirecting = true;
@@ -30,26 +18,55 @@ function redirectToLogin() {
       `${loginPath}?redirect=${encodeURIComponent(pathname + search + hash)}`,
     );
   }
-  setTimeout(() => {
-    isRedirecting = false;
-  }, 1000);
+  setTimeout(() => (isRedirecting = false), 1000);
 }
 
-/**
- * @name 请求错误处理（适配 RobbyData 后端）
- * @doc https://umijs.org/docs/max/request#配置
- */
 export const errorConfig: RequestConfig = {
+  // 请求拦截：自动转 POST body 为 URLSearchParams（后端 @RequestParam 绑定）
+  requestInterceptors: [
+    (config: RequestOptions) => {
+      config.credentials = 'include';
+      // 标记为 AJAX 请求：后端据此对未登录请求返回 401 JSON 而非 302
+      config.headers = config.headers || {};
+      config.headers['X-Requested-With'] = 'XMLHttpRequest';
+      const method = (config.method || '').toLowerCase();
+      if (
+        method === 'post' &&
+        config.data &&
+        typeof config.data === 'object' &&
+        !(config.data instanceof URLSearchParams) &&
+        !(config.data instanceof FormData)
+      ) {
+        const form = new URLSearchParams();
+        for (const [k, v] of Object.entries(
+          config.data as Record<string, unknown>,
+        )) {
+          if (v != null)
+            form.append(k, typeof v === 'object' ? JSON.stringify(v) : String(v));
+        }
+        config.data = form;
+      }
+      return config;
+    },
+  ],
+
+  // 响应拦截：后端未登录时 HTTP 200 + { code: "1" }（字符串），统一跳转登录页
+  responseInterceptors: [
+    (response) => {
+      const data = (response as any)?.data;
+      if (data && typeof data === 'object' && !Array.isArray(data) && data.code === '1')
+        redirectToLogin();
+      return response;
+    },
+  ],
+
+  // HTTP 层错误处理
   errorConfig: {
-    // 错误接收及处理（仅处理网络/HTTP 层错误；业务错误由各页面判断 res.code）
     errorHandler: (error: any, opts: any) => {
       if (opts?.skipErrorHandler) throw error;
-
-      // Axios 层错误
       if (error.response) {
         const status = error.response.status;
         if (status === 401) {
-          message.warning('登录已失效，请重新登录');
           redirectToLogin();
         } else if (status === 403) {
           message.error('没有权限执行此操作');
@@ -67,65 +84,9 @@ export const errorConfig: RequestConfig = {
             defaultMessage: '网络不可用，请检查网络连接后重试。',
           }),
         );
-      } else if (error.request) {
-        // 收到响应但解析失败（如未登录被重定向到登录页 HTML）
-        message.error('登录已失效，请重新登录');
-        redirectToLogin();
       } else {
         message.error('请求异常，请重试');
       }
     },
   },
-
-  // 请求拦截器
-  requestInterceptors: [
-    (config: RequestOptions) => {
-      // RobbyData 基于 Shiro Session+Cookie，同源代理模式下默认携带 Cookie。
-      // 显式开启 withCredentials 以防跨域部署场景。
-      config.credentials = 'include';
-      // RobbyData 后端多为 POST form 表单（@RequestParam 绑定），把普通对象 data
-      // 转为 URLSearchParams，避免默认 JSON body 导致后端收不到参数。
-      const method = (config.method || '').toLowerCase();
-      if (
-        method === 'post' &&
-        config.data &&
-        typeof config.data === 'object' &&
-        !(config.data instanceof URLSearchParams) &&
-        !(config.data instanceof FormData)
-      ) {
-        const form = new URLSearchParams();
-        Object.entries(config.data as Record<string, unknown>).forEach(
-          ([k, v]) => {
-            if (v !== undefined && v !== null) {
-              form.append(
-                k,
-                typeof v === 'object' ? JSON.stringify(v) : String(v),
-              );
-            }
-          },
-        );
-        config.data = form;
-      }
-      return config;
-    },
-  ],
-
-  // 响应拦截器
-  responseInterceptors: [
-    (response) => {
-      // 会话失效兜底：后端未登录时返回 HTTP 200 + { code: "1" }（注意是字符串）。
-      // 生成代码中的 errorThrower 仅在 data.success === false 时触发，后端无 success
-      // 字段，因此业务错误只能靠此处统一兜底，页面代码各自判断 res.code === 0。
-      const data = (response as any)?.data as RobbyDataResponse | undefined;
-      if (
-        data &&
-        typeof data === 'object' &&
-        !Array.isArray(data) &&
-        data.code === '1'
-      ) {
-        redirectToLogin();
-      }
-      return response;
-    },
-  ],
 };

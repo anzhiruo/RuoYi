@@ -138,6 +138,7 @@ public class KickoutSessionFilter extends AccessControlFilter
         if (ServletUtils.isAjaxRequest(req))
         {
             AjaxResult ajaxResult = AjaxResult.error("您已在别处登录，请您修改密码或重新登录");
+            res.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             ServletUtils.renderString(res, objectMapper.writeValueAsString(ajaxResult));
         }
         else
