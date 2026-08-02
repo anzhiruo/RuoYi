@@ -1,4 +1,4 @@
-# RobbyData 管理系统1
+# RuoYiData 管理系统1
 
 基于 **RuoYi v4.8.3** 的前后端分离管理系统。
 
@@ -13,7 +13,7 @@
 ## 项目结构
 
 ```
-├── front-robby-data/   # React 前端（Vite/UMI 构建）
+├── front-ruoyi-data/   # React 前端（Vite/UMI 构建）
 ├── ruoyi-admin/        # Spring Boot 入口 + Controller 层
 ├── ruoyi-framework/    # 安全配置、AOP、Druid 多数据源
 ├── ruoyi-system/       # 系统管理业务（用户/角色/菜单/部门等）
@@ -26,6 +26,6 @@
 
 1. **初始化数据库**：执行 `sql/ry_20260319.sql`
 2. **启动后端**：`cd ruoyi-admin && mvn spring-boot:run`（默认端口 80）
-3. **启动前端**：`cd front-robby-data && npm run dev`（端口 8000，自动代理到后端）
+3. **启动前端**：`cd front-ruoyi-data && npm run dev`（端口 8000，自动代理到后端）
 
 详细架构说明见 [CODEBUDDY.md](./CODEBUDDY.md)。

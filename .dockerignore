@@ -12,7 +12,7 @@ bin
 doc
 sql
 docker
-front-robby-data
+front-ruoyi-data
 
 # 构建产物 / 依赖
 **/target

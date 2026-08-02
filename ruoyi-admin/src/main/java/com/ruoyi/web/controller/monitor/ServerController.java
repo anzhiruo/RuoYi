@@ -23,7 +23,7 @@ public class ServerController extends BaseController
 
     /**
      * 服务器信息（纯数据接口，供前端调用）
-     * 返回 AjaxResult { code: 0, msg, data: Server }，与 RobbyData 前端约定一致。
+     * 返回 AjaxResult { code: 0, msg, data: Server }，与 RuoYiData 前端约定一致。
      */
     @RequiresPermissions("monitor:server:view")
     @GetMapping("/info")

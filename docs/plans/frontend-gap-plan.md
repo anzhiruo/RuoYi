@@ -38,7 +38,7 @@ POST /system/config/refreshCache   — 刷新缓存
 
 **前端实现任务**：
 
-- [ ] 创建 `src/services/robbydata/system/config.ts` — API 服务层
+- [ ] 创建 `src/services/ruoyi/system/config.ts` — API 服务层
   - 定义 `SysConfig` 类型接口
   - 实现 `listConfig` / `getConfig` / `addConfig` / `updateConfig` / `removeConfig` / `exportConfig` / `refreshCache`
 - [ ] 创建 `src/pages/system/config/index.tsx` — 列表页
@@ -72,7 +72,7 @@ POST /system/notice/remove         — 删除
 
 **前端实现任务**：
 
-- [ ] 创建 `src/services/robbydata/system/notice.ts`
+- [ ] 创建 `src/services/ruoyi/system/notice.ts`
   - 定义 `SysNotice` 类型
   - 实现 `listNotice` / `getNotice` / `addNotice` / `updateNotice` / `removeNotice`
 - [ ] 创建 `src/pages/system/notice/index.tsx` — 列表页
@@ -175,7 +175,7 @@ POST /monitor/online/forceLogout        — 单条强退
 
 **前端实现任务**：
 
-- [ ] 创建 `src/services/robbydata/monitor/online.ts`
+- [ ] 创建 `src/services/ruoyi/monitor/online.ts`
   - 定义 `SysUserOnline` 类型：sessionId、登录名、部门、IP、登录地点、浏览器、OS、登录时间
   - `listOnline` / `forceLogout` / `batchForceLogout`
 - [ ] 创建 `src/pages/monitor/online/index.tsx`
@@ -203,7 +203,7 @@ POST /monitor/logininfor/unlock    — 解锁账户
 
 **前端实现任务**：
 
-- [ ] 创建 `src/services/robbydata/monitor/logininfor.ts`
+- [ ] 创建 `src/services/ruoyi/monitor/logininfor.ts`
   - 定义 `SysLogininfor` 类型
   - `listLogininfor` / `removeLogininfor` / `cleanLogininfor` / `exportLogininfor` / `unlockAccount`
 - [ ] 创建 `src/pages/monitor/logininfor/index.tsx`
@@ -229,7 +229,7 @@ GET  /monitor/operlog/detail/{id}    — 详情
 
 **前端实现任务**：
 
-- [ ] 创建 `src/services/robbydata/monitor/operlog.ts`
+- [ ] 创建 `src/services/ruoyi/monitor/operlog.ts`
   - 定义 `SysOperlog` 类型
   - `listOperlog` / `removeOperlog` / `cleanOperlog` / `exportOperlog` / `getOperlogDetail`
 - [ ] 创建 `src/pages/monitor/operlog/index.tsx`
@@ -258,7 +258,7 @@ DELETE /monitor/cache/clearAll                                 — 清空全部
 
 **前端实现任务**：
 
-- [ ] 创建 `src/services/robbydata/monitor/cache.ts`
+- [ ] 创建 `src/services/ruoyi/monitor/cache.ts`
   - `getCacheNames` / `getCacheKeys` / `getCacheValue` / `clearCacheName` / `clearCacheKey` / `clearAllCache`
 - [ ] 创建 `src/pages/monitor/cache/index.tsx`
   - 左侧：缓存名列表（点击加载对应键列表）
@@ -425,7 +425,7 @@ canCacheMonitor: hasPerm('monitor:cache:view'),
 ## 新增服务文件清单
 
 ```
-src/services/robbydata/
+src/services/ruoyi/
 ├── system/
 │   ├── config.ts          ← 新增
 │   └── notice.ts          ← 新增

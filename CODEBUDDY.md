@@ -2,7 +2,7 @@
 
 ## Common Commands
 
-### Frontend (`front-robby-data/`)
+### Frontend (`front-ruoyi-data/`)
 
 - **`npm run dev`** — Start dev server at `http://localhost:8000`. Env=dev, MOCK=none, proxies `/dev-api/*` to `localhost:80` (backend). Use this for daily development.
 - **`npm run build`** — Production build via `max build`. Outputs hashed static files to `dist/`. Supports `exportStatic`, `manifest`, and `routePrefetch`.
@@ -24,13 +24,13 @@
 
 ## Architecture Overview
 
-This is **RuoYi v4.8.3** — a Java Spring Boot monolith backend paired with a separated React frontend (`front-robby-data`). The original Thymeleaf-rendered admin UI still exists within `ruoyi-admin` but the primary development target is the Umi Max + Ant Design Pro v6 frontend.
+This is **RuoYi v4.8.3** — a Java Spring Boot monolith backend paired with a separated React frontend (`front-ruoyi-data`). The original Thymeleaf-rendered admin UI still exists within `ruoyi-admin` but the primary development target is the Umi Max + Ant Design Pro v6 frontend.
 
 ### Project Layout (Top-Level)
 
 ```
 RuoYi/
-├── front-robby-data/     # React frontend (Umi Max 4, Ant Design Pro v6)
+├── front-ruoyi-data/     # React frontend (Umi Max 4, Ant Design Pro v6)
 ├── ruoyi-admin/          # Spring Boot entry + Controllers (port 80)
 ├── ruoyi-framework/      # Shiro security, Druid DS, AOP, interceptors
 ├── ruoyi-system/         # Business logic: domain/mapper/service for sys_* tables
@@ -58,7 +58,7 @@ RuoYi/
 
 ### Frontend Architecture
 
-The frontend at `front-robby-data` is built on **Umi Max 4** (a React meta-framework) with **Ant Design Pro v6** components. The Umi Max plugin system provides routing, layout, request, access control, i18n, model, and React Query integration.
+The frontend at `front-ruoyi-data` is built on **Umi Max 4** (a React meta-framework) with **Ant Design Pro v6** components. The Umi Max plugin system provides routing, layout, request, access control, i18n, model, and React Query integration.
 
 **Entry point and initialization** (`src/app.tsx`): `getInitialState()` fires on app load. If the user is not on the login page, it calls `GET /getInfo` (proxied to backend) which returns `{code, user, roles, permissions}`. This data is stored in Umi's `initialState` global store — consumed anywhere via `useModel('@@initialState')`. If the call fails (unauthenticated), the user is redirected to `/user/login?redirect=...`.
 
@@ -68,7 +68,7 @@ The frontend at `front-robby-data` is built on **Umi Max 4** (a React meta-frame
 
 **API request layer** (`src/requestErrorConfig.ts`): Uses Umi's `request` utility (axios-based). Critical adaptation for the RuoYi backend: the request interceptor **automatically converts POST JSON bodies to `URLSearchParams`**, because the backend controllers bind parameters via `@RequestParam` (form-encoded), not `@RequestBody` (JSON). It also sets `credentials: 'include'` to carry the Shiro session cookie. The response interceptor treats any `code !== 0` as a business error, with special handling for `code === "1"` (string, not number!) which means session expired — triggers a login redirect with a debounce lock to prevent concurrent redirects. HTTP 401/403 also redirect or show error messages.
 
-**API service pattern** (`src/services/robbydata/`): Each backend domain has its own service module (e.g., `system/user.ts`, `system/role.ts`). Functions follow the pattern `export async function listUser(params) { return request<RobbyDataTable<SysUser>>('/system/user/list', { method: 'POST', requestType: 'form', data: params }); }`. Page components import these services, call them inside ProTable's `request` callback, and check `res.code === 0` before using the data.
+**API service pattern** (`src/services/ruoyi/`): Each backend domain has its own service module (e.g., `system/user.ts`, `system/role.ts`). Functions follow the pattern `export async function listUser(params) { return request<RuoYiDataTable<SysUser>>('/system/user/list', { method: 'POST', requestType: 'form', data: params }); }`. Page components import these services, call them inside ProTable's `request` callback, and check `res.code === 0` before using the data.
 
 **Page pattern**: CRUD pages (user, role, menu, dept, post, dict) all follow the same structure: `ProTable` with searchable columns, toolbar buttons wrapped in `<Auth>`, and `ModalForm` dialogs for add/edit. The ProTable's `actionRef` controls refresh after mutations. Tree pages (menu, dept) use `ProTable` in tree mode. Forms submit to `addXxx`/`updateXxx` services, then call `actionRef.current?.reload()`. Error handling is shared through the request error interceptor, so page code only needs to handle success paths.
 
@@ -84,7 +84,7 @@ The frontend at `front-robby-data` is built on **Umi Max 4** (a React meta-frame
 
 **Auth integration**: The backend uses Shiro's session-based auth. After the user logs in via `POST /login` from the frontend, a session cookie is set. Subsequent requests include this cookie via `credentials: 'include'`. The `GET /getInfo` endpoint returns the current user, roles, and permissions — this data populates the frontend's RBAC system. Session expiry on the backend results in HTTP redirects to the login page or `code: "1"` responses, which the frontend intercepts to redirect the user.
 
-**Data format contract**: All backend JSON responses follow `AjaxResult` structure: `{code: number, msg: string, data?: any}`. Paginated responses use `TableDataInfo`: `{code, msg, total: number, rows: any[]}`. The frontend service layer defines TypeScript interfaces matching these structures: `RobbyDataResult<T>` (data field is T), `RobbyDataTable<T>` (rows is T[]). Success is indicated by `code === 0`. Failure codes include `"1"` (string, not number) for unauthenticated, 403 for forbidden, and various error codes for business failures.
+**Data format contract**: All backend JSON responses follow `AjaxResult` structure: `{code: number, msg: string, data?: any}`. Paginated responses use `TableDataInfo`: `{code, msg, total: number, rows: any[]}`. The frontend service layer defines TypeScript interfaces matching these structures: `RuoYiDataResult<T>` (data field is T), `RuoYiDataTable<T>` (rows is T[]). Success is indicated by `code === 0`. Failure codes include `"1"` (string, not number) for unauthenticated, 403 for forbidden, and various error codes for business failures.
 
 ### Key Design Decisions
 

@@ -7,9 +7,9 @@
 | `Dockerfile` | 后端镜像（Maven 多阶段构建，Java 17 + Spring Boot） |
 | `.dockerignore` | 后端构建上下文排除清单 |
 | `docker-compose.yml` | 一键编排：MySQL 8 + 后端 + 前端 nginx |
-| `front-robby-data/Dockerfile` | 前端镜像（Node 22 构建 + nginx 托管） |
-| `front-robby-data/nginx.conf` | 前端 nginx 配置（静态资源 + API 反向代理） |
-| `front-robby-data/.dockerignore` | 前端构建上下文排除清单 |
+| `front-ruoyi-data/Dockerfile` | 前端镜像（Node 22 构建 + nginx 托管） |
+| `front-ruoyi-data/nginx.conf` | 前端 nginx 配置（静态资源 + API 反向代理） |
+| `front-ruoyi-data/.dockerignore` | 前端构建上下文排除清单 |
 
 ## 二、前置条件
 
@@ -83,7 +83,7 @@ backend:
 
 ### 前端新增 /system 下的 SPA 页面
 
-在 `front-robby-data/nginx.conf` 的 /system 正则中追加页面名，例如新增
+在 `front-ruoyi-data/nginx.conf` 的 /system 正则中追加页面名，例如新增
 `/system/config` 页面：
 
 ```nginx
